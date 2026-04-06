@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grocery Girl Fall - User Manual</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #FFAA75 0%, #E69560 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .toc {
+            padding: 30px 40px;
+            background: #FFF8F0;
+            border-bottom: 2px solid #FFCC99;
+        }
+
+        .toc h2 {
+            color: #E69560;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .toc ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .toc li {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid #FFCC99;
+        }
+
+        .toc a {
+            color: #E69560;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .section {
+            padding: 40px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section h2 {
+            color: #E69560;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .section .subtitle {
+            color: #757575;
+            font-size: 1em;
+            margin-bottom: 25px;
+        }
+
+        /* Phone Mockup Styles */
+        .phone-mockup {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .phone {
+            width: 320px;
+            background: #1a1a1a;
+            border-radius: 36px;
+            padding: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .phone::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+        }
+
+        .screen {
+            background: #FFFFFF;
+            border-radius: 28px;
+            overflow: hidden;
+            min-height: 580px;
+            position: relative;
+        }
+
+        /* Dark mode phone */
+        .phone.dark .screen {
+            background: #121212;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: #FFAA75;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 56px;
+        }
+
+        .toolbar-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .toolbar-menu {
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #FFAA75;
+            font-weight: bold;
+        }
+
+        /* Main Content Area */
+        .content {
+            padding: 16px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 32px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            background: #FFCC99;
+            opacity: 0.3;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #FFAA75;
+        }
+
+        .empty-state h3 {
+            color: #212121;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        .empty-state p {
+            color: #757575;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        /* Grocery List Items */
+        .grocery-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .grocery-item {
+            background: #FAFAFA;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        .grocery-item.in-cart {
+            background: #FFE4CC;
+        }
+
+        .checkbox {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #FFAA75;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .checkbox.checked {
+            background: #FFAA75;
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            color: #212121;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .item-name.checked {
+            text-decoration: line-through;
+            color: #757575;
+        }
+
+        .item-amount {
+            color: #757575;
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-edit {
+            color: #757575;
+        }
+
+        .btn-delete {
+            color: #F44336;
+        }
+
+        /* FAB */
+        .fab {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: #FFAA75;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(255,170,117,0.4);
+        }
+
+        /* Dialog Overlay */
+        .dialog-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .dialog {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 280px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .dialog.dark {
+            background: #1E1E1E;
+        }
+
+        .dialog-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212121;
+            margin-bottom: 20px;
+        }
+
+        .dialog.dark .dialog-title {
+            color: #FFFFFF;
+        }
+
+        /* Input Fields */
+        .input-field {
+            margin-bottom: 16px;
+        }
+
+        .input-field label {
+            display: block;
+            font-size: 12px;
+            color: #757575;
+            margin-bottom: 6px;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            color: #212121;
+        }
+
+        .input-box:focus {
+            outline: none;
+            border-color: #FFAA75;
+        }
+
+        .dialog.dark .input-box {
+            background: #2A2A2A;
+            border-color: #424242;
+            color: #FFFFFF;
+        }
+
+        /* Switch */
+        .switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .switch-label {
+            font-size: 14px;
+            color: #757575;
+        }
+
+        .switch {
+            width: 44px;
+            height: 24px;
+            background: #FFCC99;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .switch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #FFAA75;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+        }
+
+        .switch.on::after {
+            left: 22px;
+        }
+
+        /* Measurement fields */
+        .measurement-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .measurement-row .input-field {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        /* Dialog Buttons */
+        .dialog-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .btn-text {
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            color: #757575;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #FFAA75;
+            color: white;
+        }
+
+        /* Description text */
+        .description {
+            margin-top: 20px;
+            padding: 20px;
+            background: #FFF8F0;
+            border-radius: 12px;
+            border-left: 4px solid #FFAA75;
+        }
+
+        .description h4 {
+            color: #E69560;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .description p {
+            color: #424242;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .description ul {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .description li {
+            color: #424242;
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+
+        /* Features Grid */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: #FFF8F0;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #FFCC99;
+        }
+
+        .feature-card h4 {
+            color: #E69560;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: #424242;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        footer {
+            background: #FFF8F0;
+            padding: 30px 40px;
+            text-align: center;
+            color: #757575;
+            font-size: 0.9em;
+        }
+
+        /* Color palette */
+        .color-palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .color-swatch {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .section {
+                padding: 25px 20px;
+            }
+
+            .phone {
+                width: 280px;
+            }
+
+            .screen {
+                min-height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛒 Grocery Girl Fall</h1>
+            <p>User Manual & Interface Guide</p>
+        </header>
+
+        <div class="toc">
+            <h2>📑 Table of Contents</h2>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#main-screen">Main Screen</a></li>
+                <li><a href="#add-item">Add/Edit Item Dialog</a></li>
+                <li><a href="#grocery-item">Grocery Item Card</a></li>
+                <li><a href="#dark-mode">Dark Mode</a></li>
+                <li><a href="#features">Key Features</a></li>
+            </ul>
+        </div>
+
+        <!-- Overview Section -->
+        <div class="section" id="overview">
+            <h2>📱 Overview</h2>
+            <p class="subtitle">Introduction to Grocery Girl Fall</p>
+
+            <div class="description">
+                <h4>About the App</h4>
+                <p><strong>Grocery Girl Fall</strong> is a modern grocery list management application built with Android's Material Design 3 components. The app helps users organize their shopping lists with an intuitive interface, supporting both simple quantity tracking and detailed measurement inputs.</p>
+                <ul>
+                    <li><strong>Design Language:</strong> Material Design 3</li>
+                    <li><strong>Primary Color:</strong> Warm Orange (#FFAA75)</li>
+                    <li><strong>Theme Support:</strong> Light & Dark modes</li>
+                    <li><strong>Architecture:</strong> MVVM with Room Database</li>
+                </ul>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <h4>🎨 Color Palette</h4>
+                    <div class="color-palette">
+                        <div class="color-swatch" style="background: #FFAA75;">Primary</div>
+                        <div class="color-swatch" style="background: #E69560;">Dark</div>
+                        <div class="color-swatch" style="background: #FFCC99;">Light</div>
+                        <div class="color-swatch" style="background: #FF8A65;">Accent</div>
+                        <div class="color-swatch" style="background: #4CAF50;">Success</div>
+                        <div class="color-swatch" style="background: #F44336;">Error</div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h4>📐 Design Components</h4>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>CoordinatorLayout with AppBar</li>
+                        <li>Material Toolbar</li>
+                        <li>RecyclerView with CardView items</li>
+                        <li>Floating Action Button (FAB)</li>
+                        <li>Material Dialogs</li>
+                        <li>TextInputLayout fields</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Screen Section -->
+        <div class="section" id="main-screen">
+            <h2>🏠 Main Screen</h2>
+            <p class="subtitle">activity_main.xml - The home screen of the application</p>
+
+            <div class="phone-mockup">
+                <div class="phone">
+                    <div class="screen">
+                        <!-- Toolbar -->
+                        <div class="toolbar">
+                            <span class="toolbar-title">Grocery Girl Fall</span>
+                            <div class="toolbar-menu">⋮</div>
+                        </div>
+
+                        <!-- Content with empty state -->
+                        <div class="content">
+                            <div class="empty-state">
+                                <div class="empty-icon">+</div>
+                                <h3>Your grocery list is empty</h3>
+                                <p>Tap the + button to add items</p>
+                            </div>
+                        </div>
+
+                        <!-- FAB -->
+                        <div class="fab">+</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="description">
+                <h4>Layout Structure</h4>
+                <p>The main screen uses a <strong>CoordinatorLayout</strong> as its root, which enables Material Design scrolling behaviors and animations.</p>
+                <ul>
+                    <li><strong>AppBarLayout:</strong> Contains the Material Toolbar with the app title and menu button</li>
+                    <li><strong>RecyclerView:</strong> Displays the scrollable list of grocery items (hidden when empty)</li>
+                    <li><strong>Empty State:</strong> Shows when no items exist - features an icon, title, and hint text</li>
+                    <li><strong>Floating Action Button (FAB):</strong> Positioned at bottom-right for adding new items</li>
+                </ul>
+            </div>
+
+            <div class="phone-mockup">
+                <div class="phone">
+                    <div class="screen">
+                        <!-- Toolbar -->
+                        <div class="toolbar">
+                            <span class="toolbar-title">Grocery Girl Fall</span>
+                            <div class="toolbar-menu">⋮</div>
+                        </div>
+
+                        <!-- Content with items -->
+                        <div class="content">
+                            <div class="grocery-list">
+                                <div class="grocery-item">
+                                    <div class="checkbox checked"></div>
+                                    <div class="item-details">
+                                        <div class="item-name checked">Milk</div>
+                                        <div class="item-amount">2 L</div>
+                                    </div>
+                                    <div class="item-actions">
+                                        <button class="btn-icon btn-edit">✏</button>
+                                        <button class="btn-icon btn-delete">🗑</button>
+                                    </div>
+                                </div>
+                                <div class="grocery-item">
+                                    <div class="checkbox"></div>
+                                    <div class="item-details">
+                                        <div class="item-name">Eggs</div>
+                                        <div class="item-amount">12 pcs</div>
+                                    </div>
+                                    <div class="item-actions">
+                                        <button class="btn-icon btn-edit">✏</button>
+                                        <button class="btn-icon btn-delete">🗑</button>
+                                    </div>
+                                </div>
+                                <div class="grocery-item">
+                                    <div class="checkbox"></div>
+                                    <div class="item-details">
+                                        <div class="item-name">Bread</div>
+                                    </div>
+                                    <div class="item-actions">
+                                        <button class="btn-icon btn-edit">✏</button>
+                                        <button class="btn-icon btn-delete">🗑</button>
+                                    </div>
+                                </div>
+                                <div class="grocery-item in-cart">
+                                    <div class="checkbox checked"></div>
+                                    <div class="item-details">
+                                        <div class="item-name checked">Butter</div>
+                                        <div class="item-amount">250 g</div>
+                                    </div>
+                                    <div class="item-actions">
+                                        <button class="btn-icon btn-edit">✏</button>
+                                        <button class="btn-icon btn-delete">🗑</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FAB -->
+                        <div class="fab">+</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="description">
+                <h4>Main Screen with Items</h4>
+                <p>When items are added, the empty state is replaced with a scrollable list of grocery items. Each item is displayed in a card with:</p>
+                <ul>
+                    <li><strong>Checkbox:</strong> Mark items as added to cart (changes background color)</li>
+                    <li><strong>Item Name:</strong> Bold text, strikethrough when checked</li>
+                    <li><strong>Amount:</strong> Shows quantity or measurement (e.g., "2 L", "12 pcs")</li>
+                    <li><strong>Edit Button:</strong> Opens the edit dialog for this item</li>
+                    <li><strong>Delete Button:</strong> Removes the item from the list</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Add/Edit Item Dialog Section -->
+        <div class="section" id="add-item">
+            <h2>➕ Add/Edit Item Dialog</h2>
+            <p class="subtitle">dialog_add_edit_item.xml - Dialog for creating and editing grocery items</p>
+
+            <div class="phone-mockup">
+                <div class="phone">
+                    <div class="screen">
+                        <!-- Toolbar -->
+                        <div class="toolbar">
+                            <span class="toolbar-title">Grocery Girl Fall</span>
+                            <div class="toolbar-menu">⋮</div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="content">
+                            <div class="grocery-list">
+                                <div class="grocery-item">
+                                    <div class="checkbox"></div>
+                                    <div class="item-details">
+                                        <div class="item-name">Milk</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FAB -->
+                        <div class="fab">+</div>
+
+                        <!-- Dialog Overlay -->
+                        <div class="dialog-overlay">
+                            <div class="dialog">
+                                <div class="dialog-title">Add New Item</div>
+
+                                <div class="input-field">
+                                    <label>Item Name</label>
+                                    <input type="text" class="input-box" placeholder="e.g., Milk, Eggs, Bread">
+                                </div>
+
+                                <div class="switch-row">
+                                    <span class="switch-label">Quantity</span>
+                                    <div class="switch"></div>
+                                </div>
+
+                                <div class="input-field">
+                                    <label>Quantity</label>
+                                    <input type="number" class="input-box" placeholder="Enter quantity">
+                                </div>
+
+                                <div class="dialog-buttons">
+                                    <button class="btn-text">Cancel</button>
+                                    <button class="btn-text btn-primary">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="description">
+                <h4>Dialog Layout - Simple Mode</h4>
+                <p>The add/edit dialog is displayed as a Material dialog overlay. In its default mode, it allows users to enter:</p>
+                <ul>
+                    <li><strong>Item Name:</strong> Text input with capitalization (e.g., "Milk", "Eggs")</li>
+                    <li><strong>Quantity:</strong> Numeric input for simple count-based items</li>
+                    <li><strong>Measurement Toggle:</strong> Switch to enable measurement mode (value + unit)</li>
+                </ul>
+            </div>
+
+            <div class="phone-mockup">
+                <div class="phone">
+                    <div class="screen">
+                        <!-- Toolbar -->
+                        <div class="toolbar">
+                            <span class="toolbar-title">Grocery Girl Fall</span>
+                            <div class="toolbar-menu">⋮</div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="content">
+                            <div class="grocery-list">
+                                <div class="grocery-item">
+                                    <div class="checkbox"></div>
+                                    <div class="item-details">
+                                        <div class="item-name">Rice</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FAB -->
+                        <div class="fab">+</div>
+
+                        <!-- Dialog Overlay -->
+                        <div class="dialog-overlay">
+                            <div class="dialog">
+                                <div class="dialog-title">Add New Item</div>
+
+                                <div class="input-field">
+                                    <label>Item Name</label>
+                                    <input type="text" class="input-box" placeholder="e.g., Rice, Flour" value="Rice">
+                                </div>
+
+                                <div class="switch-row">
+                                    <span class="switch-label">Quantity</span>
+                                    <div class="switch on"></div>
+                                </div>
+
+                                <div class="input-field">
+                                    <label>Quantity</label>
+                                    <input type="number" class="input-box" placeholder="Enter quantity" value="2">
+                                </div>
+
+                                <div class="measurement-row">
+                                    <div class="input-field">
+                                        <label>Value</label>
+                                        <input type="number" class="input-box" placeholder="0.0" value="1.5">
+                                    </div>
+                                    <div class="input-field">
+                                        <label>Unit</label>
+                                        <input type="text" class="input-box" placeholder="kg" value="kg">
+                                    </div>
+                                </div>
+
+                                <div class="dialog-buttons">
+                                    <button class="btn-text">Cancel</button>
+                                    <button class="btn-text btn-primary">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="description">
+                <h4>Dialog Layout - Measurement Mode</h4>
+                <p>When the measurement toggle is enabled, additional fields appear for precise measurements:</p>
+                <ul>
+                    <li><strong>Value:</strong> Decimal number input (e.g., 1.5, 250)</li>
+                    <li><strong>Unit:</strong> Dropdown menu with common units (kg, g, L, mL, pcs, etc.)</li>
+                    <li>This mode is ideal for items sold by weight or volume</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Grocery Item Card Section -->
+        <div class="section" id="grocery-item">
+            <h2>📦 Grocery Item Card</h2>
+            <p class="subtitle">item_grocery.xml - Individual item card layout used in the RecyclerView</p>
+
+            <div class="phone-mockup">
+                <div class="phone">
+                    <div class="screen">
+                        <!-- Toolbar -->
+                        <div class="toolbar">
+                            <span class="toolbar-title">Grocery Girl Fall</span>
+                            <div class="toolbar-menu">⋮</div>
+                        </div>
+
+                        <!-- Content showing individual cards -->
+                        <div class="content">
+                            <div style="background: #FAFAFA; border-radius: 8px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 10px;">
+                                <div class="checkbox"></div>
+                                <div style="flex: 1;">
+                                    <div style="color: #212121; font-weight: 700; font-size: 15px;">Milk</div>
+                                    <div style="color: #757575; font-size: 13px; margin-top: 2px;">2 L</div>
+                                </div>
+                                <button class="btn-icon btn-edit">✏</button>
+                                <button class="btn-icon btn-delete">🗑</button>
+                            </div>
+
+                            <div style="background: #FFE4CC; border-radius: 8px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 10px;">
+                                <div class="checkbox checked"></div>
+                                <div style="flex: 1;">
+                                    <div style="color: #757575; font-weight: 700; font-size: 15px; text-decoration: line-through;">Eggs</div>
+                                    <div style="color: #757575; font-size: 13px; margin-top: 2px;">12 pcs</div>
+                                </div>
+                                <button class="btn-icon btn-edit">✏</button>
+                                <button class="btn-icon btn-delete">🗑</button>
+                            </div>
+
+                            <div style="background: #FAFAFA; border-radius: 8px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 10px;">
+                                <div class="checkbox"></div>
+                                <div style="flex: 1;">
+                                    <div style="color: #212121; font-weight: 700; font-size: 15px;">Bread</div>
+                                </div>
+                                <button class="btn-icon btn-edit">✏</button>
+                                <button class="btn-icon btn-delete">🗑</button>
+                            </div>
+                        </div>
+
+                        <!-- FAB -->
+                        <div class="fab">+</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="description">
+                <h4>Card Design Specifications</h4>
+                <p>Each grocery item is displayed in a <strong>CardView</strong> with the following properties:</p>
+                <ul>
+                    <li><strong>Corner Radius:</strong> 8dp rounded corners</li>
+                    <li><strong>Elevation:</strong> 2dp shadow for depth</li>
+                    <li><strong>Padding:</strong> 12dp internal spacing</li>
+                    <li><strong>Background:</strong> Surface color (#FAFAFA in light mode)</li>
+                    <li><strong>Cart State:</strong> Background changes to #FFE4CC when item is in cart</li>
+                </ul>
+                <p style="margin-top: 10px;"><strong>Layout Components (ConstraintLayout):</strong></p>
+                <ul>
+                    <li><strong>CheckBox:</strong> 32x32dp, primary color tint</li>
+                    <li><strong>Item Name:</strong> 16sp, bold, primary text color</li>
+                    <li><strong>Amount:</strong> 14sp, secondary text color, hidden if no quantity</li>
+                    <li><strong>Edit Button:</strong> 40x40dp, secondary color icon</li>
+                    <li><strong>Delete Button:</strong> 40x40dp, error color (#F44336) icon</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Dark Mode Section -->
+        <div class="section" id="dark-mode">
+            <h2>🌙 Dark Mode</h2>
+            <p class="subtitle">The app supports a complete dark theme for comfortable night-time use</p>
+
+            <div class="phone-mockup">
+                <div class="phone dark">
+                    <div class="screen">
+                        <!-- Toolbar -->
+                        <div class="toolbar">
+                            <span class="toolbar-title">Grocery Girl Fall</span>
+                            <div class="toolbar-menu">⋮</div>
+                        </div>
+
+                        <!-- Content with items in dark mode -->
+                        <div class="content">
+                            <div style="background: #2A2A2A; border-radius: 8px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 10px;">
+                                <div class="checkbox checked"></div>
+                                <div style="flex: 1;">
+                                    <div style="color: #B0B0B0; font-weight: 700; font-size: 15px; text-decoration: line-through;">Milk</div>
+                                    <div style="color: #B0B0B0; font-size: 13px; margin-top: 2px;">2 L</div>
+                                </div>
+                                <button class="btn-icon btn-edit" style="color: #B0B0B0;">✏</button>
+                                <button class="btn-icon btn-delete">🗑</button>
+                            </div>
+
+                            <div style="background: #1E1E1E; border-radius: 8px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 10px;">
+                                <div class="checkbox"></div>
+                                <div style="flex: 1;">
+                                    <div style="color: #FFFFFF; font-weight: 700; font-size: 15px;">Eggs</div>
+                                    <div style="color: #B0B0B0; font-size: 13px; margin-top: 2px;">12 pcs</div>
+                                </div>
+                                <button class="btn-icon btn-edit" style="color: #B0B0B0;">✏</button>
+                                <button class="btn-icon btn-delete">🗑</button>
+                            </div>
+                        </div>
+
+                        <!-- FAB -->
+                        <div class="fab">+</div>
+
+                        <!-- Dialog in dark mode -->
+                        <div class="dialog-overlay">
+                            <div class="dialog dark">
+                                <div class="dialog-title">Add New Item</div>
+
+                                <div class="input-field">
+                                    <label style="color: #B0B0B0;">Item Name</label>
+                                    <input type="text" class="input-box" placeholder="e.g., Butter" style="background: #2A2A2A; border-color: #424242; color: white;">
+                                </div>
+
+                                <div class="switch-row">
+                                    <span class="switch-label" style="color: #B0B0B0;">Quantity</span>
+                                    <div class="switch"></div>
+                                </div>
+
+                                <div class="input-field">
+                                    <label style="color: #B0B0B0;">Quantity</label>
+                                    <input type="number" class="input-box" placeholder="Enter quantity" style="background: #2A2A2A; border-color: #424242; color: white;">
+                                </div>
+
+                                <div class="dialog-buttons">
+                                    <button class="btn-text" style="color: #B0B0B0;">Cancel</button>
+                                    <button class="btn-text btn-primary">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="description">
+                <h4>Dark Mode Colors</h4>
+                <p>The dark theme uses carefully selected colors for optimal readability:</p>
+                <ul>
+                    <li><strong>Background:</strong> #121212 (pure dark)</li>
+                    <li><strong>Surface/Cards:</strong> #1E1E1E (slightly lighter)</li>
+                    <li><strong>Card (in cart):</strong> #2A1F15 (warm dark)</li>
+                    <li><strong>Primary Text:</strong> #FFFFFF (white)</li>
+                    <li><strong>Secondary Text:</strong> #B0B0B0 (light gray)</li>
+                    <li><strong>Dividers:</strong> #424242 (dark gray)</li>
+                    <li><strong>Primary Accent:</strong> #FFAA75 (unchanged orange)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="section" id="features">
+            <h2>⭐ Key Features</h2>
+            <p class="subtitle">Summary of the application's main capabilities</p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <h4>📝 Easy Item Management</h4>
+                    <p>Add, edit, and delete grocery items with a simple tap. The FAB provides quick access to add new items from anywhere in the app.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>🛒 Cart Status Tracking</h4>
+                    <p>Mark items as added to your cart with the checkbox. Items in cart get a distinct background color for easy identification.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📏 Flexible Quantities</h4>
+                    <p>Support for both simple numeric quantities and detailed measurements (value + unit) for precise shopping lists.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>🌙 Dark Mode Support</h4>
+                    <p>Full dark theme implementation for comfortable use in low-light environments, with all colors properly adjusted.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>🗑️ Clear All Option</h4>
+                    <p>Quickly remove all items from your list with the "Clear All" menu option in the toolbar.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📱 Material Design 3</h4>
+                    <p>Modern UI following Google's Material Design 3 guidelines with smooth animations and intuitive interactions.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>Grocery Girl Fall</strong> - User Manual</p>
+            <p style="margin-top: 8px;">Built with Android Material Design 3 Components</p>
+            <p style="margin-top: 8px; font-size: 0.85em;">© 2024 Grocery Girl Fall Team</p>
+        </footer>
+    </div>
+</body>
+</html>

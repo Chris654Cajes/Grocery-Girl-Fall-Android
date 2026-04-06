@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Measurement Units for dropdown -->
+    <string-array name="measurement_units">
+        <item>kg</item>
+        <item>g</item>
+        <item>L</item>
+        <item>mL</item>
+        <item>pcs</item>
+        <item>dozen</item>
+        <item>pack</item>
+        <item>bottle</item>
+        <item>can</item>
+        <item>box</item>
+        <item>bag</item>
+        <item>bunch</item>
+    </string-array>
+</resources>
