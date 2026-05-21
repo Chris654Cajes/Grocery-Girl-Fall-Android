@@ -1,56 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark theme -->
+
+    <!-- ══════════════════════════════════════════════════
+         ALIEN NEON DARK THEME
+         Status bar  = deep-space #030810, WHITE icons
+         Toolbar     = deep-space surface, NEON CYAN text+icons
+         Buttons/FAB = SAME orange (#FFAA75) as light theme
+    ══════════════════════════════════════════════════ -->
     <style name="Theme.GroceryGirlFall" parent="Theme.Material3.Dark.NoActionBar">
-        <!-- Primary brand color -->
+
+        <!-- Brand palette — orange primary KEPT THE SAME as light -->
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary_dark</item>
-        <item name="colorOnPrimary">@color/black</item>
-        
-        <!-- Secondary brand color -->
-        <item name="colorSecondary">@color/accent</item>
-        <item name="colorSecondaryVariant">@color/primary_dark</item>
-        <item name="colorOnSecondary">@color/black</item>
-        
-        <!-- Status bar color -->
+        <item name="colorOnPrimary">@color/white</item>
+
+        <!-- Neon secondary / tertiary -->
+        <item name="colorSecondary">@color/primary</item>
+        <item name="colorSecondaryVariant">@color/primary</item>
+        <item name="colorOnSecondary">@color/background_dark</item>
+
+        <item name="colorTertiary">@color/neon_purple</item>
+        <item name="colorOnTertiary">@color/background_dark</item>
+
+        <!-- Status bar: deep space; force LIGHT (white) icons -->
         <item name="android:statusBarColor">@color/background_dark</item>
-        
-        <!-- Background colors -->
+        <item name="android:windowLightStatusBar">false</item>
+
+        <!-- Nav bar: deep space with light navigation buttons -->
+        <item name="android:navigationBarColor">@color/background_dark</item>
+        <item name="android:windowLightNavigationBar">false</item>
+
+        <!-- Backgrounds -->
         <item name="android:colorBackground">@color/background_dark</item>
         <item name="colorSurface">@color/surface_dark</item>
         <item name="colorOnSurface">@color/text_primary_dark</item>
-        
-        <!-- Text colors -->
+        <item name="colorSurfaceVariant">@color/surface_dark_elevated</item>
+        <item name="colorOnSurfaceVariant">@color/primary</item>
+
+        <!-- Text -->
         <item name="android:textColorPrimary">@color/text_primary_dark</item>
-        <item name="android:textColorSecondary">@color/text_secondary_dark</item>
-        
-        <!-- FAB style -->
+        <item name="android:textColorSecondary">@color/primary</item>
+        <item name="textColorPrimary">@color/text_primary_dark</item>
+        <item name="textColorSecondary">@color/primary</item>
+
+        <!-- FAB: same orange as light theme, white icon -->
         <item name="floatingActionButtonStyle">@style/Widget.GroceryGirlFall.FAB</item>
+
     </style>
 
-    <!-- FAB Style for dark theme -->
+    <!-- FAB stays orange with white icon — same as light theme -->
     <style name="Widget.GroceryGirlFall.FAB" parent="Widget.Material3.FloatingActionButton.Primary">
         <item name="backgroundTint">@color/primary</item>
-        <item name="tint">@color/black</item>
+        <item name="tint">@color/white</item>
     </style>
 
-    <!-- No Action Bar theme for cleaner look -->
+    <!-- NoActionBar variant -->
     <style name="Theme.GroceryGirlFall.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
 
-    <!-- Dialog Theme for dark mode -->
+    <!-- Dialog: opaque deep-space surface, neon cyan accent, light text -->
     <style name="Theme.GroceryGirlFall.Dialog" parent="Theme.Material3.Dark.Dialog">
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/primary_dark</item>
+        <item name="colorSecondary">@color/primary</item>
         <item name="android:windowBackground">@color/surface_dark</item>
+        <item name="android:textColorPrimary">@color/text_primary_dark</item>
+        <item name="android:textColorSecondary">@color/primary</item>
     </style>
 
-    <!-- Toolbar Style for dark theme -->
+    <!-- Toolbar: deep-space background, NEON CYAN title and hamburger; all action icons neon cyan -->
     <style name="Widget.GroceryGirlFall.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">@color/surface_dark</item>
-        <item name="titleTextColor">@color/text_primary_dark</item>
-        <item name="navigationIconTint">@color/text_primary_dark</item>
+        <item name="titleTextColor">@color/primary</item>
+        <item name="navigationIconTint">@color/primary</item>
+        <item name="colorControlNormal">@color/primary</item>
     </style>
+
 </resources>

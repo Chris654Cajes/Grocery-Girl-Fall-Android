@@ -2,11 +2,44 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!--
+        DO NOT set android:tint here.
+        Icon color is inherited from colorControlNormal defined in
+        Widget.GroceryGirlFall.Toolbar (white in light, neon-cyan in dark).
+    -->
+
+    <item
+        android:id="@+id/action_paste_list"
+        android:icon="@drawable/ic_paste"
+        android:title="@string/paste_list"
+        app:showAsAction="ifRoom"
+        android:contentDescription="@string/cd_paste_list" />
+
+    <item
+        android:id="@+id/action_export_list"
+        android:icon="@drawable/ic_export"
+        android:title="@string/export_list"
+        app:showAsAction="ifRoom"
+        android:contentDescription="@string/cd_export_list" />
+
+    <item
+        android:id="@+id/action_set_reminder"
+        android:icon="@drawable/ic_alarm"
+        android:title="@string/set_reminder"
+        app:showAsAction="ifRoom"
+        android:contentDescription="@string/cd_set_reminder" />
+
+    <item
+        android:id="@+id/action_toggle_theme"
+        android:icon="@drawable/ic_theme"
+        android:title="@string/theme_settings"
+        app:showAsAction="ifRoom"
+        android:contentDescription="@string/cd_theme_toggle" />
+
     <item
         android:id="@+id/action_clear_all"
         android:icon="@drawable/ic_clear_all"
         android:title="@string/clear_all"
-        app:showAsAction="ifRoom"
-        android:tint="@color/white" />
+        app:showAsAction="never" />
 
 </menu>
