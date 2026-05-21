@@ -3,7 +3,7 @@
 
     <!-- ══════════════════════════════════════════════════
          BASE APPLICATION THEME  –  LIGHT (orange)
-         Status bar = #E69560 (primary_dark)
+         Status bar = #FFAA75 (primary)
          Toolbar    = #FFAA75 (primary) with WHITE text/icons
          windowLightStatusBar = false → system draws WHITE icons on the orange bar
     ══════════════════════════════════════════════════ -->
@@ -19,7 +19,7 @@
         <item name="colorOnSecondary">@color/white</item>
 
         <!-- Status bar: same orange as original; force LIGHT (white) icons on it -->
-        <item name="android:statusBarColor">@color/primary_dark</item>
+        <item name="android:statusBarColor">@color/primary</item>
         <item name="android:windowLightStatusBar">false</item>
 
         <!-- Navigation bar: white background with dark icons -->
@@ -40,6 +40,8 @@
 
         <!-- FAB -->
         <item name="floatingActionButtonStyle">@style/Widget.GroceryGirlFall.FAB</item>
+
+        <item name="appBarBackground">@color/primary</item>
 
     </style>
 
@@ -66,7 +68,7 @@
 
     <!-- Toolbar: orange background, WHITE title and hamburger icon -->
     <style name="Widget.GroceryGirlFall.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:background">@color/primary</item>
+        <item name="android:background">?attr/appBarBackground</item>
         <item name="titleTextColor">@color/white</item>
         <item name="navigationIconTint">@color/white</item>
         <!-- Overflow / action icon tint — forces all menu icons to white -->

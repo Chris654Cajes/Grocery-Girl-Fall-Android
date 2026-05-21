@@ -4,8 +4,10 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -64,14 +66,47 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         setContentView(binding.root)
 
         // Apply WindowInsets so content is not obscured by system bars
-        ViewCompat.setOnApplyWindowInsetsListener(binding.coordinatorLayout) { view, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(
+
+            // 1. Status bar space for the AppBar
+            binding.appBarLayout.setPadding(0, systemBars.top, 0, 0)
+
+            // 2. Navigation bar / side insets for the main content area
+            // We pad left/right but NOT bottom to prevent the FAB from jumping
+            // when the container padding is recalculated.
+            binding.coordinatorLayout.setPadding(
                 systemBars.left,
-                0, // AppBarLayout already handles top inset via fitsSystemWindows
+                0,
                 systemBars.right,
-                systemBars.bottom
+                0
             )
+
+            // 3. Navigation drawer insets (top for status bar, bottom for nav bar)
+            binding.navigationView.setPadding(0, systemBars.top, 0, systemBars.bottom)
+
+            // 4. FAB position and List padding
+            // We only update if bottomInset > 0 to prevent "dropping" when popups appear
+            val bottomInset = systemBars.bottom
+            if (bottomInset > 0) {
+                val params = binding.fabAddItem.layoutParams as ViewGroup.MarginLayoutParams
+                val baseMargin = TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP, 16f, resources.displayMetrics
+                ).toInt()
+                params.bottomMargin = baseMargin + bottomInset
+                binding.fabAddItem.layoutParams = params
+
+                val basePadding = TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP, 16f, resources.displayMetrics
+                ).toInt()
+                binding.recyclerViewGroceries.setPadding(
+                    binding.recyclerViewGroceries.paddingLeft,
+                    binding.recyclerViewGroceries.paddingTop,
+                    binding.recyclerViewGroceries.paddingRight,
+                    basePadding + bottomInset
+                )
+            }
+
             insets
         }
 
@@ -97,21 +132,10 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     private fun setupDrawer() {
         binding.navigationView.setNavigationItemSelectedListener(this)
 
-        // Hamburger click → confirmation dialog before opening drawer
+        // Hamburger click opens the drawer directly
         binding.toolbar.setNavigationOnClickListener {
-            showDrawerConfirmationDialog()
+            binding.drawerLayout.openDrawer(GravityCompat.START)
         }
-    }
-
-    private fun showDrawerConfirmationDialog() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.open_menu_confirm_title)
-            .setMessage(R.string.open_menu_confirm_message)
-            .setPositiveButton(R.string.open) { _, _ ->
-                binding.drawerLayout.openDrawer(GravityCompat.START)
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
@@ -168,6 +192,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
     private fun setupFab() {
         binding.fabAddItem.setOnClickListener { showAddDialog() }
+        binding.ivEmptyAdd.setOnClickListener { showAddDialog() }
     }
 
     // ─── ViewModel Observers ──────────────────────────────────────────────────

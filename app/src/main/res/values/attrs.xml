@@ -3,4 +3,7 @@
     <!-- Custom text color attributes for consistent theming -->
     <attr name="textColorPrimary" format="reference|color" />
     <attr name="textColorSecondary" format="reference|color" />
+
+    <!-- Bar background (used for AppBarLayout to cover status bar in edge-to-edge) -->
+    <attr name="appBarBackground" format="reference|color" />
 </resources>

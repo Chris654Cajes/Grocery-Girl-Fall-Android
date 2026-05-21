@@ -3,7 +3,11 @@ package com.grocerygirlfall.app.ui.dialog
 
 import android.app.Dialog
 import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.ViewGroup
+import android.view.Window
 import android.view.WindowManager
 import android.widget.ArrayAdapter
 import androidx.core.widget.doAfterTextChanged
@@ -27,28 +31,18 @@ class AddEditItemDialog(
 
     fun show() {
         dialog = Dialog(context)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         binding = DialogAddEditItemBinding.inflate(dialog.layoutInflater)
         dialog.setContentView(binding.root)
 
         // Configure dialog window with proper width constraints
         dialog.window?.apply {
-            // Set dialog width to 85% of screen width
-            val screenWidth = context.resources.displayMetrics.widthPixels
-            val dialogWidth = (screenWidth * 0.85).toInt()
-            
+            // Transparent window chrome so only our rounded drawable shows
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setLayout(
-                dialogWidth,
-                WindowManager.LayoutParams.WRAP_CONTENT
+                (context.resources.displayMetrics.widthPixels * 0.92).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
             )
-            
-            // Set rounded background and attributes
-            setBackgroundDrawableResource(R.drawable.dialog_background)
-            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            
-            // Set window attributes for better appearance
-            val attributes = attributes
-            attributes.dimAmount = 0.5f // Semi-transparent background
-            setAttributes(attributes)
         }
 
         setupUI()

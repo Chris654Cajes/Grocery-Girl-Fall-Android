@@ -6,21 +6,19 @@
     android:id="@+id/drawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     tools:context=".ui.activity.MainActivity">
 
     <!-- ── Main content ── -->
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/coordinatorLayout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fitsSystemWindows="true">
+        android:layout_height="match_parent">
 
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/appBarLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fitsSystemWindows="true"
+            android:background="?attr/appBarBackground"
             android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
 
             <!--
@@ -71,11 +69,15 @@
                 android:visibility="gone">
 
                 <ImageView
+                    android:id="@+id/ivEmptyAdd"
                     android:layout_width="120dp"
                     android:layout_height="120dp"
                     android:src="@drawable/ic_add"
                     android:alpha="0.3"
                     android:contentDescription="@string/empty_list"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackgroundBorderless"
                     app:tint="@color/primary" />
 
                 <TextView
@@ -108,8 +110,9 @@
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="16dp"
             android:contentDescription="@string/cd_add_item"
-            app:backgroundTint="@color/primary"
-            app:tint="@color/white"
+            app:backgroundTint="@color/black"
+            app:borderWidth="8dp"
+            app:tint="@color/primary"
             app:srcCompat="@drawable/ic_add" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
@@ -120,7 +123,6 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:fitsSystemWindows="true"
         app:headerLayout="@layout/nav_header"
         app:menu="@menu/menu_drawer" />
 

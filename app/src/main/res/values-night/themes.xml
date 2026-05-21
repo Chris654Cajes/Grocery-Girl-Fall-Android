@@ -46,6 +46,8 @@
         <!-- FAB: same orange as light theme, white icon -->
         <item name="floatingActionButtonStyle">@style/Widget.GroceryGirlFall.FAB</item>
 
+        <item name="appBarBackground">@color/surface_dark</item>
+
     </style>
 
     <!-- FAB stays orange with white icon — same as light theme -->
@@ -71,7 +73,7 @@
 
     <!-- Toolbar: deep-space background, NEON CYAN title and hamburger; all action icons neon cyan -->
     <style name="Widget.GroceryGirlFall.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:background">@color/surface_dark</item>
+        <item name="android:background">?attr/appBarBackground</item>
         <item name="titleTextColor">@color/primary</item>
         <item name="navigationIconTint">@color/primary</item>
         <item name="colorControlNormal">@color/primary</item>
