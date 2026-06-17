@@ -53,15 +53,6 @@ interface GroceryDao {
     fun getAllItems(): LiveData<List<GroceryItem>>
 
     /**
-     * Get a specific grocery item by its ID.
-     *
-     * @param id The ID of the grocery item
-     * @return The grocery item, or null if not found
-     */
-    @Query("SELECT * FROM grocery_items WHERE id = :id")
-    suspend fun getItemById(id: Long): GroceryItem?
-
-    /**
      * Delete all grocery items from the database.
      */
     @Query("DELETE FROM grocery_items")
@@ -76,11 +67,5 @@ interface GroceryDao {
     @Query("UPDATE grocery_items SET is_in_cart = :isInCart WHERE id = :id")
     suspend fun updateCartStatus(id: Long, isInCart: Boolean)
 
-    /**
-     * Get count of all grocery items.
-     *
-     * @return The total number of items
-     */
-    @Query("SELECT COUNT(*) FROM grocery_items")
-    fun getItemCount(): LiveData<Int>
+    
 }

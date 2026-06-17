@@ -127,12 +127,4 @@ object ExportManager {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     }
-
-    /** Builds a view Intent so the user can open the file in a text viewer. */
-    fun buildViewIntent(uri: Uri): Intent {
-        return Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "text/plain")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-    }
 }

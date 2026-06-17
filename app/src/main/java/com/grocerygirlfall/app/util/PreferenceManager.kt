@@ -31,10 +31,6 @@ class PreferenceManager(context: Context) {
         return prefs.getLong(KEY_REMINDER_TIME_MS, 0L)
     }
 
-    fun clearReminderTimeMs() {
-        prefs.edit().remove(KEY_REMINDER_TIME_MS).apply()
-    }
-
     companion object {
         private const val PREFS_NAME = "grocery_girl_fall_prefs"
         private const val KEY_THEME_MODE = "theme_mode"

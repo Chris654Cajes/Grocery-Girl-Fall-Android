@@ -18,11 +18,6 @@ class GroceryRepository(private val groceryDao: GroceryDao) {
     val allItems: LiveData<List<GroceryItem>> = groceryDao.getAllItems()
 
     /**
-     * Get the count of all grocery items.
-     */
-    val itemCount: LiveData<Int> = groceryDao.getItemCount()
-
-    /**
      * Insert a new grocery item.
      *
      * @param item The item to insert
@@ -55,16 +50,6 @@ class GroceryRepository(private val groceryDao: GroceryDao) {
      */
     suspend fun clearAll() {
         groceryDao.clearAll()
-    }
-
-    /**
-     * Get a grocery item by its ID.
-     *
-     * @param id The ID of the item
-     * @return The grocery item, or null if not found
-     */
-    suspend fun getItemById(id: Long): GroceryItem? {
-        return groceryDao.getItemById(id)
     }
 
     /**

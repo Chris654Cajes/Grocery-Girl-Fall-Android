@@ -4,7 +4,6 @@
 
     <!-- Main Screen -->
     <string name="clear_all">Clear All</string>
-    <string name="add_item">Add Item</string>
     <string name="empty_list">Your grocery list is empty</string>
     <string name="empty_list_hint">Tap the + button to add items</string>
 
@@ -21,40 +20,22 @@
     <string name="cancel">Cancel</string>
     <string name="enter_item_name">Enter item name</string>
 
-    <!-- Item Actions -->
-    <string name="edit">Edit</string>
-    <string name="delete">Delete</string>
-    <string name="add_to_cart">Add to cart</string>
-    <string name="remove_from_cart">Remove from cart</string>
-
     <!-- Messages -->
-    <string name="item_added">Item added</string>
-    <string name="item_updated">Item updated</string>
     <string name="item_deleted">Item deleted</string>
-    <string name="item_restored">Item restored</string>
-    <string name="all_items_cleared">All items cleared</string>
     <string name="undo">UNDO</string>
 
-    <!-- Theme -->
-    <string name="theme_settings">Theme Settings</string>
-    <string name="light_mode">Light Mode</string>
-    <string name="dark_mode">Alien Neon Mode</string>
-    <string name="system_default">System Default</string>
-    <string name="switch_to_dark">Switch to Alien Neon Mode</string>
-    <string name="switch_to_light">Switch to Light Mode</string>
-
     <!-- Hamburger / Nav Drawer -->
-    <string name="open_drawer">Open navigation menu</string>
-    <string name="close_drawer">Close navigation menu</string>
-    <string name="open_menu_confirm_title">Open Menu</string>
-    <string name="open_menu_confirm_message">Open the navigation menu?</string>
-    <string name="open">Open</string>
     <string name="navigation_menu">Navigation</string>
 
     <!-- Paste / Import List -->
     <string name="paste_list">Paste List</string>
     <string name="paste_list_title">Paste Grocery List</string>
-    <string name="paste_list_hint">Paste your grocery list in any format:\n• Bullet lists\n• Numbered lists\n• Comma-separated\n• Paragraphs\n• Mixed formats</string>
+    <string name="paste_list_hint">Paste your grocery list in any format:
+• Bullet lists
+• Numbered lists
+• Comma-separated
+• Paragraphs
+• Mixed formats</string>
     <string name="paste_list_hint_label">Your grocery list text</string>
     <string name="import_list">Import</string>
     <string name="items_imported">%1$d items added to your list</string>
@@ -67,7 +48,6 @@
     <string name="export_success">List exported successfully</string>
     <string name="export_failed">Export failed. Please try again.</string>
     <string name="export_empty">Your list is empty, nothing to export</string>
-    <string name="open_file">Open</string>
     <string name="share_list">Share</string>
 
     <!-- Reminders -->
@@ -77,12 +57,10 @@
     <string name="reminder_date">Shopping Date</string>
     <string name="reminder_time">Reminder Time (Optional)</string>
     <string name="reminder_set_success">Reminder set for %1$s</string>
-    <string name="reminder_cancelled">Reminder cancelled</string>
     <string name="pick_date">Pick Date</string>
     <string name="pick_time">Pick Time (Optional)</string>
     <string name="no_time_set">No time set (all day reminder at 9:00 AM)</string>
     <string name="schedule_reminder">Schedule Reminder</string>
-    <string name="cancel_reminder">Cancel Reminder</string>
     <string name="notification_channel_name">Shopping Reminders</string>
     <string name="notification_channel_desc">Grocery shopping reminder notifications</string>
     <string name="reminder_notification_title">Grocery Shopping Reminder</string>
@@ -97,4 +75,7 @@
     <string name="cd_export_list">Export grocery list</string>
     <string name="cd_set_reminder">Set shopping reminder</string>
     <string name="cd_theme_toggle">Toggle theme</string>
+
+    <!-- Menu (used in drawer and toolbar) -->
+    <string name="theme_settings">Theme Settings</string>
 </resources>

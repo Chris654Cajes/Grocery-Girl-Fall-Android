@@ -1,37 +1,45 @@
 # Grocery Girl Fall 🛒
 
-A clean and aesthetic grocery shopping list app for Android, built with Kotlin and modern Android architecture components.
+A clean and aesthetic grocery shopping list app for Android, built with Kotlin and modern Android architecture components. Version 2.0 with enhanced features like reminders, exports, and a modern edge-to-edge UI.
 
 ## Features
 
-- **Add Grocery Items**: Create items with name, quantity, or measurement units
-- **Manage Cart**: Toggle items as "in cart" with visual feedback
-- **Edit Items**: Modify existing items through an intuitive dialog
-- **Delete Items**: Remove items with undo support via Snackbar
-- **Clear All**: One-tap option to clear the entire list
-- **Light/Dark Theme**: Automatic theme switching based on system preferences
-- **Empty State**: Beautiful empty state when no items exist
-- **Material Design 3**: Modern UI following Material You guidelines
+- **Add Grocery Items**: Create items with name, quantity, or measurement units.
+- **Manage Cart**: Toggle items as "in cart" with visual feedback.
+- **Edit & Delete**: Modify existing items or remove them with undo support.
+- **Paste & Import**: Quickly import a list of items from your clipboard.
+- **Export & Share**: Save your list to a text file and share it via other apps.
+- **Smart Reminders**: Schedule notifications to remind you when it's time to shop.
+- **Edge-to-Edge UI**: Modern immersive experience with content drawing behind system bars.
+- **Navigation Drawer**: Easy access to advanced features like clearing all, export, and themes.
+- **Light/Dark Theme**: Beautifully crafted themes for day and night use.
+- **Material Design 3**: Modern UI following Material You guidelines.
 
 ## Tech Stack
 
 - **Language**: Kotlin (K2 mode)
 - **Architecture**: MVVM (Model-View-ViewModel)
-- **Database**: Room (SQLite)
-- **UI**: XML Layouts (No Jetpack Compose)
+- **Database**: Room (SQLite) with **KSP** (Kotlin Symbol Processing)
+- **UI**: XML Layouts with ViewBinding
+- **Background Tasks**: AlarmManager (for exact alarm scheduling)
 - **Min SDK**: 24+
 - **JDK**: 17
-- **IDE**: Android Studio Narwhal 2025.1.3 compatible
+- **Build**: Gradle 8.7.0 (Kotlin DSL)
 
 ## Dependencies
 
-- **AndroidX Core**: Core Android compatibility libraries
-- **AndroidX AppCompat**: App compatibility support
-- **Material Design**: Material 3 components
-- **RecyclerView**: Efficient list display
-- **Room**: Local database with LiveData support
-- **Lifecycle**: ViewModel and LiveData for reactive UI
-- **Coroutines**: Asynchronous operations
+| Library | Purpose |
+|---------|---------|
+| AndroidX Core KTX | Modern Kotlin extensions for Android |
+| Material Design (M3) | Google's latest UI components |
+| Room Persistence | Robust local database handling with KSP |
+| Lifecycle (ViewModel + LiveData) | Reactive UI updates |
+| Coroutines | High-performance asynchronous operations |
+| ConstraintLayout | Flexible layout positioning |
+| RecyclerView | Efficient list rendering with DiffUtil |
+| DrawerLayout | Navigation drawer support |
+
+All dependencies are sourced exclusively from **Google Maven** and **Maven Central** — official, verified repositories only.
 
 ## Project Structure
 
@@ -40,126 +48,79 @@ app/
 ├── src/main/
 │   ├── java/com/grocerygirlfall/app/
 │   │   ├── data/
-│   │   │   ├── entity/
-│   │   │   │   └── GroceryItem.kt          # Data model
-│   │   │   ├── dao/
-│   │   │   │   └── GroceryDao.kt           # Database access
-│   │   │   ├── database/
-│   │   │   │   └── AppDatabase.kt          # Room database
-│   │   │   └── repository/
-│   │   │       └── GroceryRepository.kt    # Data abstraction
+│   │   │   ├── entity/              # GroceryItem data model
+│   │   │   ├── dao/                 # Room DAO (GroceryDao)
+│   │   │   ├── database/            # AppDatabase singleton
+│   │   │   └── repository/          # GroceryRepository abstraction
+│   │   ├── receiver/
+│   │   │   ├── BootReceiver.kt      # Reschedules reminders after reboot
+│   │   │   └── ReminderReceiver.kt  # Fires notification on alarm trigger
 │   │   ├── ui/
-│   │   │   ├── activity/
-│   │   │   │   └── MainActivity.kt         # Main screen
-│   │   │   ├── adapter/
-│   │   │   │   └── GroceryAdapter.kt       # RecyclerView adapter
-│   │   │   ├── dialog/
-│   │   │   │   └── AddEditItemDialog.kt    # Add/Edit modal
-│   │   │   └── viewmodel/
-│   │   │       ├── GroceryViewModel.kt     # Business logic
-│   │   │       └── GroceryViewModelFactory.kt
+│   │   │   ├── activity/            # MainActivity (edge-to-edge, drawer, insets)
+│   │   │   ├── adapter/             # GroceryAdapter with DiffUtil
+│   │   │   ├── dialog/              # AddEditItem, PasteList, Reminder dialogs
+│   │   │   └── viewmodel/           # GroceryViewModel
 │   │   └── util/
-│   │       └── PreferenceManager.kt        # Theme preferences
+│   │       ├── ExportManager.kt     # TXT export via MediaStore / legacy + sharing
+│   │       ├── GroceryListParser.kt # Smart clipboard text parser
+│   │       ├── PreferenceManager.kt # SharedPreferences wrapper (theme, reminders)
+│   │       ├── ReminderManager.kt   # AlarmManager exact-alarm scheduling
+│   │       └── ThemeManager.kt      # Light/dark theme toggle
 │   └── res/
-│       ├── layout/                         # XML layouts
-│       ├── values/                         # Colors, strings, themes
-│       ├── values-night/                   # Dark theme overrides
-│       ├── drawable/                       # Vector icons
-│       └── menu/                           # Toolbar menu
+│       ├── layout/          # XML layouts (activity, dialogs, item, nav header)
+│       ├── values/          # Colors, themes, strings, arrays, attrs
+│       ├── values-night/    # Dark theme overrides
+│       ├── drawable/        # Vector icons and dialog backgrounds
+│       ├── drawable-night/  # Night-mode drawable overrides
+│       ├── menu/            # Toolbar overflow + navigation drawer menus
+│       └── xml/             # Backup rules, FileProvider paths
 ```
-
-## Design System
-
-### Colors
-- **Primary**: #FFAA75 (Warm orange)
-- **Light Background**: #FFFFFF
-- **Dark Background**: #121212
-- **Cart Item Background**: #FFE4CC (light) / #2A1F15 (dark)
-
-### Typography
-- **Title**: 20sp, Bold
-- **Subtitle**: 16sp, Medium
-- **Body**: 14sp, Regular
 
 ## Getting Started
 
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd GroceryGirlFall
+   cd Grocery-Girl-Fall-Android
    ```
 
 2. **Open in Android Studio**
-   - Open Android Studio Narwhal 2025.1.3 or later
-   - Select "Open an Existing Project"
-   - Navigate to the GroceryGirlFall directory
+   - Use Android Studio Narwhal 2025.1.3 or later.
+   - Wait for Gradle Sync to complete.
 
-3. **Sync Gradle**
-   - Android Studio will automatically sync Gradle files
-   - Wait for the sync to complete
-
-4. **Run the app**
-   - Connect an Android device or start an emulator (API 24+)
-   - Click the "Run" button or press Shift+F10
+3. **Run the app**
+   - Connect an Android device (API 24+) and click "Run".
 
 ## Usage
 
-### Adding Items
-1. Tap the floating action button (+) in the bottom right corner
-2. Enter the item name
-3. Choose between Quantity or Measurement mode using the toggle
-4. Enter the quantity number or select a measurement unit
-5. Tap "Save"
+### Importing a List
+Open the navigation drawer and select **"Paste List"**. You can paste a multi-line list of items, and the app will automatically parse them and skip duplicates.
 
-### Managing Cart
-- Tap the checkbox next to an item to mark it as "in cart"
-- Items in cart will have a different background color and reduced opacity
-- Tap again to remove from cart
+### Setting Reminders
+Select **"Set Reminder"** from the drawer or overflow menu. Grant notification permissions (Android 13+) to receive a shopping alert at your chosen time.
 
-### Editing Items
-- Tap the edit icon (pencil) on any item
-- Modify the details in the dialog
-- Tap "Save" to update
+### Exporting
+Use the **"Export List"** feature to generate a `.txt` file of your current items. You can immediately share this via SMS, Email, or other apps.
 
-### Deleting Items
-- Tap the delete icon (trash) on any item
-- Use the "UNDO" button in the Snackbar to restore
-- Use "Clear All" in the toolbar to remove all items
+### Navigation
+- Tap the **Hamburger Icon** or swipe from the left to open the menu.
+- Tap the **Theme Toggle** in the menu to switch manually between light and dark modes.
 
-### Theme Switching
-- The app automatically follows the system theme
-- Light mode: Clean white background with orange accents
-- Dark mode: Dark background with adjusted colors
+## Security & Quality
 
-## Database Schema
-
-### GroceryItem Table
-| Column | Type | Description |
-|--------|------|-------------|
-| id | Long (PK) | Auto-generated unique identifier |
-| name | String | Item name |
-| quantity | Int? | Optional quantity (numeric) |
-| measurement | String? | Optional measurement unit (kg, g, L, etc.) |
-| isInCart | Boolean | Cart status (default: false) |
-| timestamp | Long | Creation timestamp |
+- **Verified Dependencies**: All project dependencies are sourced from official Google and Maven repositories.
+- **Modern Standards**: Uses `OnBackPressedDispatcher` for navigation and `WindowInsets` for edge-to-edge layout management.
+- **Database Migration**: Room migration (v1 → v2) ensures data is preserved across schema updates.
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+1. Fork the repository.
+2. Create a feature branch.
+3. Submit a pull request.
 
 ## License
 
 This project is open source and available for educational purposes.
-
-## Acknowledgments
-
-- Material Design 3 guidelines
-- AndroidX libraries team
-- Room persistence library
 
 ---
 

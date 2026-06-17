@@ -1,3 +1,7 @@
+# ──────────────────────────────────────────────────────────
+# .gitignore for Android Studio / Gradle projects
+# ──────────────────────────────────────────────────────────
+
 # Built application files
 *.apk
 *.aar
@@ -35,17 +39,9 @@ proguard/
 # Android Studio captures folder
 captures/
 
-# IntelliJ
+# IntelliJ / Android Studio
 *.iml
-.idea/workspace.xml
-.idea/tasks.xml
-.idea/gradle.xml
-.idea/assetWizardSettings.xml
-.idea/dictionaries
-.idea/libraries
-.idea/caches
-.idea/modules.xml
-.idea/icon.png
+.idea/
 
 # Keystore files
 # Uncomment the following lines if you do not want to check your keystore files in.
@@ -53,7 +49,7 @@ captures/
 #*.keystore
 
 # External native build folder generated in Android Studio 2.2 and later
-.externalNativeBuild
+.externalNativeBuild/
 .cxx/
 
 # Google Services (e.g. APIs or Firebase)
@@ -71,15 +67,18 @@ fastlane/screenshots
 fastlane/test_output
 fastlane/readme.md
 
-# Version control
-vcs.xml
+# Kotlin
+.kotlin/
 
-# lint
+# Lint
 lint/intermediates/
 lint/generated/
 lint/outputs/
 lint/tmp/
-# lint/reports/
 
 # Android Profiling
 *.hprof
+
+# OS files
+.DS_Store
+Thumbs.db

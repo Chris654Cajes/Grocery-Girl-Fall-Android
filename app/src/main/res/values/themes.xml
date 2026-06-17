@@ -51,21 +51,6 @@
         <item name="tint">@color/white</item>
     </style>
 
-    <!-- NoActionBar variant (kept for compat) -->
-    <style name="Theme.GroceryGirlFall.NoActionBar">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
-
-    <!-- Dialog: opaque white surface, orange accent -->
-    <style name="Theme.GroceryGirlFall.Dialog" parent="Theme.Material3.Light.Dialog">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/primary_dark</item>
-        <item name="android:windowBackground">@color/surface_light</item>
-        <item name="android:textColorPrimary">@color/text_primary_light</item>
-        <item name="android:textColorSecondary">@color/text_secondary_light</item>
-    </style>
-
     <!-- Toolbar: orange background, WHITE title and hamburger icon -->
     <style name="Widget.GroceryGirlFall.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">?attr/appBarBackground</item>

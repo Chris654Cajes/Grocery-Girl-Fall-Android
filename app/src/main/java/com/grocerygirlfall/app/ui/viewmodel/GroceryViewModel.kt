@@ -14,7 +14,6 @@ class GroceryViewModel(application: Application) : AndroidViewModel(application)
 
     private val repository: GroceryRepository
     val allItems: LiveData<List<GroceryItem>>
-    val itemCount: LiveData<Int>
 
     private val _lastDeletedItem = MutableLiveData<GroceryItem?>(null)
     val lastDeletedItem: LiveData<GroceryItem?> = _lastDeletedItem
@@ -26,7 +25,6 @@ class GroceryViewModel(application: Application) : AndroidViewModel(application)
         val groceryDao = AppDatabase.getDatabase(application).groceryDao()
         repository = GroceryRepository(groceryDao)
         allItems = repository.allItems
-        itemCount = repository.itemCount
     }
 
     fun addItem(
@@ -101,13 +99,6 @@ class GroceryViewModel(application: Application) : AndroidViewModel(application)
     fun toggleCartStatus(item: GroceryItem) {
         viewModelScope.launch {
             repository.toggleCartStatus(item)
-        }
-    }
-
-    fun getItemById(id: Long, callback: (GroceryItem?) -> Unit) {
-        viewModelScope.launch {
-            val item = repository.getItemById(id)
-            callback(item)
         }
     }
 

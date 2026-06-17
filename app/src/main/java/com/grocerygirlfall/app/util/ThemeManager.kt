@@ -21,9 +21,4 @@ object ThemeManager {
         AppCompatDelegate.setDefaultNightMode(newMode)
         return newMode == AppCompatDelegate.MODE_NIGHT_YES
     }
-
-    fun apply(context: Context) {
-        val prefs = PreferenceManager.getInstance(context)
-        AppCompatDelegate.setDefaultNightMode(prefs.getThemeMode())
-    }
 }
