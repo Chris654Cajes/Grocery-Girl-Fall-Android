@@ -1,27 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/cardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    app:cardCornerRadius="10dp"
-    app:cardElevation="2dp"
-    app:contentPadding="12dp"
-    app:cardBackgroundColor="?attr/colorSurface">
+    android:layout_marginBottom="12dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/itemRoot"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:background="@drawable/item_card_background"
+        android:padding="14dp"
+        android:minHeight="64dp">
 
         <!-- Checkbox for cart status -->
         <CheckBox
             android:id="@+id/checkboxCart"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:buttonTint="?attr/colorPrimary"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:buttonTint="@color/primary"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -32,17 +31,18 @@
             android:id="@+id/textViewItemName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="?attr/textColorPrimary"
+            android:textColor="@color/white"
             android:maxLines="2"
             android:ellipsize="end"
             app:layout_constraintStart_toEndOf="@id/checkboxCart"
             app:layout_constraintEnd_toStartOf="@id/buttonEdit"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toTopOf="@id/textViewAmount"
+            app:layout_constraintVertical_chainStyle="packed"
             tools:text="Milk" />
 
         <!-- Item Amount -->
@@ -50,10 +50,11 @@
             android:id="@+id/textViewAmount"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
-            android:textSize="14sp"
-            android:textColor="?attr/textColorSecondary"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="2dp"
+            android:textSize="13sp"
+            android:textColor="@color/primary_light"
             android:visibility="gone"
             app:layout_constraintStart_toEndOf="@id/checkboxCart"
             app:layout_constraintEnd_toStartOf="@id/buttonEdit"
@@ -65,12 +66,12 @@
         <!-- Edit Button -->
         <ImageButton
             android:id="@+id/buttonEdit"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_edit"
             android:contentDescription="@string/cd_edit_item"
-            app:tint="?attr/textColorSecondary"
+            app:tint="@color/primary"
             app:layout_constraintEnd_toStartOf="@id/buttonDelete"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent" />
@@ -78,8 +79,9 @@
         <!-- Delete Button -->
         <ImageButton
             android:id="@+id/buttonDelete"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_delete"
             android:contentDescription="@string/cd_delete_item"
@@ -90,4 +92,4 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-</androidx.cardview.widget.CardView>
+</FrameLayout>

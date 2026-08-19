@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:background="@drawable/dialog_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/textCalendarTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/select_date"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:gravity="center"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Month navigation -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="12dp">
+
+            <ImageButton
+                android:id="@+id/buttonPrevMonth"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/calendar_nav_button_background"
+                android:src="@drawable/ic_chevron_left"
+                app:tint="@color/primary"
+                android:contentDescription="@string/cd_previous_month" />
+
+            <TextView
+                android:id="@+id/textMonthYear"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/primary_light"
+                tools:text="October 2026" />
+
+            <ImageButton
+                android:id="@+id/buttonNextMonth"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/calendar_nav_button_background"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="@color/primary"
+                android:contentDescription="@string/cd_next_month" />
+
+        </LinearLayout>
+
+        <!-- Weekday header -->
+        <LinearLayout
+            android:id="@+id/weekdayHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="4dp" />
+
+        <!-- Day grid, populated programmatically -->
+        <GridLayout
+            android:id="@+id/calendarGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="7"
+            android:rowCount="6" />
+
+        <TextView
+            android:id="@+id/textRangeSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:textColor="@color/primary_light"
+            android:textSize="13sp"
+            android:visibility="gone"
+            tools:text="Oct 3, 2026 \u2013 Oct 9, 2026" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal"
+            android:gravity="end">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonCalendarCancel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/cancel"
+                style="@style/Widget.GroceryGirlFall.Button.Text" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonCalendarConfirm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/confirm"
+                style="@style/Widget.GroceryGirlFall.Button.Primary" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>

@@ -17,6 +17,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
+        android:name=".GroceryGirlFallApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -41,13 +42,20 @@
             android:name=".receiver.ReminderReceiver"
             android:exported="false" />
 
-        <!-- BootReceiver: reschedules reminders after device reboot -->
+        <!-- BootReceiver: reschedules reminders after device reboot, app
+             update, or while the device is still in locked/direct-boot
+             state. directBootAware is REQUIRED for LOCKED_BOOT_COMPLETED to
+             ever actually reach this receiver — without it the OS never
+             delivers that broadcast, which was silently dropping reminders
+             scheduled before a reboot on many devices. -->
         <receiver
             android:name=".receiver.BootReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:directBootAware="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

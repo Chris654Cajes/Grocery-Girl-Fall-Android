@@ -8,6 +8,11 @@
             android:title="@string/paste_list" />
 
         <item
+            android:id="@+id/nav_import_list"
+            android:icon="@drawable/ic_import"
+            android:title="@string/import_list" />
+
+        <item
             android:id="@+id/nav_export_list"
             android:icon="@drawable/ic_export"
             android:title="@string/export_list" />
@@ -18,9 +23,14 @@
             android:title="@string/set_reminder" />
 
         <item
-            android:id="@+id/nav_toggle_theme"
-            android:icon="@drawable/ic_theme"
-            android:title="@string/theme_settings" />
+            android:id="@+id/nav_achievements"
+            android:icon="@drawable/ic_trophy"
+            android:title="@string/achievements" />
+
+        <item
+            android:id="@+id/nav_daily_quests"
+            android:icon="@drawable/ic_quest"
+            android:title="@string/daily_quests" />
 
         <item
             android:id="@+id/nav_clear_all"

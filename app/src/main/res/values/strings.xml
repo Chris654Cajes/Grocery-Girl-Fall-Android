@@ -4,8 +4,32 @@
 
     <!-- Main Screen -->
     <string name="clear_all">Clear All</string>
-    <string name="empty_list">Your grocery list is empty</string>
-    <string name="empty_list_hint">Tap the + button to add items</string>
+    <string name="empty_list">Your quest log is empty</string>
+    <string name="empty_list_hint">Tap + to add your first item and start earning XP</string>
+
+    <!-- HUD -->
+    <string name="hud_level">Lv. %1$d</string>
+    <string name="hud_xp">%1$d / %2$d XP</string>
+    <string name="hud_streak">%1$d day streak</string>
+    <string name="hud_coins">%1$d</string>
+    <string name="cd_player_avatar">Player avatar</string>
+    <string name="cd_view_achievements">View achievements</string>
+    <string name="cd_view_quests">View daily quests</string>
+
+    <!-- Gamification -->
+    <string name="achievements">Achievements</string>
+    <string name="daily_quests">Daily Quests</string>
+    <string name="quests_reset_hint">Quests reset every day \u2014 come back tomorrow for a fresh set!</string>
+    <string name="quest_claim">Claim</string>
+    <string name="quest_claimed">Claimed</string>
+    <string name="quest_reward">+%1$d XP \u00b7 +%2$d coins</string>
+    <string name="level_up_title">LEVEL UP!</string>
+    <string name="level_up_message">You reached Level %1$d</string>
+    <string name="achievement_unlocked_title">ACHIEVEMENT UNLOCKED</string>
+    <string name="xp_gained_toast">+%1$d XP</string>
+    <string name="close">Close</string>
+    <string name="no_achievements_yet">Keep shopping to unlock more badges</string>
+    <string name="progress_label">Progress</string>
 
     <!-- Add/Edit Dialog -->
     <string name="add_new_item">Add New Item</string>
@@ -30,25 +54,36 @@
     <!-- Paste / Import List -->
     <string name="paste_list">Paste List</string>
     <string name="paste_list_title">Paste Grocery List</string>
-    <string name="paste_list_hint">Paste your grocery list in any format:
-• Bullet lists
-• Numbered lists
-• Comma-separated
-• Paragraphs
-• Mixed formats</string>
+    <string name="paste_list_hint">Paste your list in ANY format \u2014 bullets, numbers, commas, tabs, paragraphs, even JSON. We\'ll figure it out.</string>
     <string name="paste_list_hint_label">Your grocery list text</string>
     <string name="import_list">Import</string>
+    <string name="import_from_file">Import from File</string>
+    <string name="import_file_hint">Choose a .csv, .json, or .txt file to import. Items are added to your database automatically.</string>
+    <string name="choose_file">Choose File</string>
     <string name="items_imported">%1$d items added to your list</string>
     <string name="no_items_found">No grocery items found in the pasted text</string>
     <string name="duplicates_skipped">%1$d items skipped (duplicates)</string>
+    <string name="import_failed">Could not read that file. Try a .csv, .json, or .txt file.</string>
 
     <!-- Export List -->
     <string name="export_list">Export List</string>
     <string name="export_title">Export Grocery List</string>
-    <string name="export_success">List exported successfully</string>
+    <string name="export_success">Report generated successfully</string>
     <string name="export_failed">Export failed. Please try again.</string>
     <string name="export_empty">Your list is empty, nothing to export</string>
     <string name="share_list">Share</string>
+    <string name="export_range_title">Choose a date range</string>
+    <string name="export_format_title">Choose a format</string>
+    <string name="export_range_daily">Today</string>
+    <string name="export_range_weekly">This Week</string>
+    <string name="export_range_monthly">This Month</string>
+    <string name="export_range_yearly">This Year</string>
+    <string name="export_range_custom">Custom</string>
+    <string name="export_format_pdf">PDF Report</string>
+    <string name="export_format_png">PNG Card</string>
+    <string name="export_format_both">Both</string>
+    <string name="generate_report">Generate Report</string>
+    <string name="pick_custom_range">Pick Dates</string>
 
     <!-- Reminders -->
     <string name="set_reminder">Set Reminder</string>
@@ -61,9 +96,26 @@
     <string name="pick_time">Pick Time (Optional)</string>
     <string name="no_time_set">No time set (all day reminder at 9:00 AM)</string>
     <string name="schedule_reminder">Schedule Reminder</string>
-    <string name="notification_channel_name">Shopping Reminders</string>
-    <string name="notification_channel_desc">Grocery shopping reminder notifications</string>
+    <string name="repeat_weekly">Repeat weekly</string>
+    <string name="notification_channel_reminders_name">Shopping Reminders</string>
+    <string name="notification_channel_reminders_desc">Grocery shopping reminder notifications</string>
+    <string name="notification_channel_gamification_name">Quest \u0026 Achievement Alerts</string>
+    <string name="notification_channel_gamification_desc">Level-ups, unlocked achievements, and daily quest updates</string>
     <string name="reminder_notification_title">Grocery Shopping Reminder</string>
+    <string name="exact_alarm_permission_title">Allow Precise Reminders</string>
+    <string name="exact_alarm_permission_message">To make sure your shopping reminder fires exactly on time, please allow \"Alarms \u0026 reminders\" for %1$s on the next screen.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="notification_permission_title">Notification Permission</string>
+    <string name="notification_permission_message">This app needs notification permission to send you shopping reminders and quest alerts.</string>
+    <string name="grant">Grant</string>
+
+    <!-- Calendar -->
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+    <string name="select_date">Select Date</string>
+    <string name="select_date_range">Select Date Range</string>
+    <string name="confirm">Confirm</string>
+    <string name="today">Today</string>
 
     <!-- Content Descriptions -->
     <string name="cd_add_item">Add new item</string>
@@ -73,9 +125,6 @@
     <string name="cd_hamburger_menu">Open navigation menu</string>
     <string name="cd_paste_list">Paste grocery list</string>
     <string name="cd_export_list">Export grocery list</string>
+    <string name="cd_import_list">Import grocery list</string>
     <string name="cd_set_reminder">Set shopping reminder</string>
-    <string name="cd_theme_toggle">Toggle theme</string>
-
-    <!-- Menu (used in drawer and toolbar) -->
-    <string name="theme_settings">Theme Settings</string>
 </resources>

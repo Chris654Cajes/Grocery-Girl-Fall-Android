@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:background="@drawable/dialog_background"
+    android:padding="28dp">
+
+    <ImageView
+        android:id="@+id/imageCelebration"
+        android:layout_width="84dp"
+        android:layout_height="84dp"
+        android:padding="16dp"
+        android:background="@drawable/achievement_badge_unlocked"
+        android:src="@drawable/ic_trophy"
+        app:tint="@color/white"
+        android:contentDescription="@null" />
+
+    <TextView
+        android:id="@+id/textCelebrationTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="@string/level_up_title"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="@color/primary_light"
+        android:gravity="center"
+        android:letterSpacing="0.05" />
+
+    <TextView
+        android:id="@+id/textCelebrationMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textSize="15sp"
+        android:textColor="@color/white"
+        android:gravity="center"
+        tools:text="You reached Level 5" />
+
+    <TextView
+        android:id="@+id/textCelebrationReward"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textSize="13sp"
+        android:textColor="@color/text_secondary_dark"
+        android:gravity="center"
+        android:visibility="gone"
+        tools:text="+50 XP \u00b7 +15 coins" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonCelebrationClose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:text="@string/close"
+        style="@style/Widget.GroceryGirlFall.Button.Primary" />
+
+</LinearLayout>

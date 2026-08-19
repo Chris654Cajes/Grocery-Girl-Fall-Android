@@ -1,6 +1,6 @@
+// File: ui/dialog/ReminderDialog.kt
 package com.grocerygirlfall.app.ui.dialog
 
-import android.app.DatePickerDialog
 import android.app.Dialog
 import android.app.TimePickerDialog
 import android.content.Context
@@ -13,12 +13,14 @@ import android.view.ViewGroup
 import android.view.Window
 import com.grocerygirlfall.app.databinding.DialogReminderBinding
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Calendar
 import java.util.Locale
 
 class ReminderDialog(
     context: Context,
-    private val onSchedule: (triggerAtMs: Long, displayText: String) -> Unit
+    private val onSchedule: (triggerAtMs: Long, displayText: String, repeatWeekly: Boolean) -> Unit
 ) : Dialog(context) {
 
     private lateinit var binding: DialogReminderBinding
@@ -36,7 +38,6 @@ class ReminderDialog(
         binding = DialogReminderBinding.inflate(LayoutInflater.from(context))
         setContentView(binding.root)
 
-        // Transparent window chrome so only our rounded drawable shows
         window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         window?.setLayout(
             (context.resources.displayMetrics.widthPixels * 0.92).toInt(),
@@ -49,7 +50,8 @@ class ReminderDialog(
 
         binding.buttonScheduleReminder.setOnClickListener {
             if (!dateSelected) {
-                binding.buttonPickDate.error = "Please select a date"
+                binding.textViewSelectedDate.visibility = View.VISIBLE
+                binding.textViewSelectedDate.text = "Please select a date"
                 return@setOnClickListener
             }
             if (!timeSelected) {
@@ -60,32 +62,30 @@ class ReminderDialog(
             }
             val triggerMs = selectedCalendar.timeInMillis
             val displayText = "${dateFormat.format(selectedCalendar.time)} at ${timeFormat.format(selectedCalendar.time)}"
-            onSchedule(triggerMs, displayText)
+            val repeatWeekly = binding.checkboxRepeatWeekly.isChecked
+            onSchedule(triggerMs, displayText, repeatWeekly)
             dismiss()
         }
     }
 
     private fun showDatePicker() {
-        val now = Calendar.getInstance()
-        DatePickerDialog(
-            context,
-            { _, year, month, dayOfMonth ->
-                selectedCalendar.set(Calendar.YEAR, year)
-                selectedCalendar.set(Calendar.MONTH, month)
-                selectedCalendar.set(Calendar.DAY_OF_MONTH, dayOfMonth)
+        val today = LocalDate.now(ZoneId.systemDefault())
+        GameCalendarDialog(
+            context = context,
+            mode = CalendarMode.SINGLE,
+            initialMonth = today,
+            minDate = today,
+            onConfirmSingle = { date ->
+                selectedCalendar.set(Calendar.YEAR, date.year)
+                selectedCalendar.set(Calendar.MONTH, date.monthValue - 1)
+                selectedCalendar.set(Calendar.DAY_OF_MONTH, date.dayOfMonth)
                 dateSelected = true
                 val display = dateFormat.format(selectedCalendar.time)
                 binding.buttonPickDate.text = display
                 binding.textViewSelectedDate.text = display
-                binding.textViewSelectedDate.visibility = View.GONE
-            },
-            now.get(Calendar.YEAR),
-            now.get(Calendar.MONTH),
-            now.get(Calendar.DAY_OF_MONTH)
-        ).apply {
-            datePicker.minDate = System.currentTimeMillis()
-            show()
-        }
+                binding.textViewSelectedDate.visibility = View.VISIBLE
+            }
+        ).show()
     }
 
     private fun showTimePicker() {

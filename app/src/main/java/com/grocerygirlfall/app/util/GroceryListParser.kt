@@ -1,4 +1,8 @@
+// File: util/GroceryListParser.kt
 package com.grocerygirlfall.app.util
+
+import org.json.JSONArray
+import org.json.JSONObject
 
 object GroceryListParser {
 
@@ -29,7 +33,9 @@ object GroceryListParser {
 
     /**
      * Parses arbitrary text into a deduplicated list of grocery item names.
-     * Handles bullet lists, numbered lists, comma-separated, paragraph, and mixed formats.
+     * Handles bullet lists, numbered lists, comma/tab/pipe-separated,
+     * paragraph, "and"-joined, and even raw JSON array formats — regardless
+     * of what shape the user pastes, as long as it resembles a list of items.
      *
      * @param text Raw pasted text from the user
      * @param existingNames Names already in the list (for duplicate detection)
@@ -38,9 +44,15 @@ object GroceryListParser {
     fun parse(text: String, existingNames: List<String>): Pair<List<String>, Int> {
         val existingNormalized = existingNames.map { it.trim().lowercase() }.toSet()
 
-        val rawLines = splitIntoLines(text)
-        val candidates = rawLines
-            .flatMap { splitByCommaIfNoMarker(it) }
+        val jsonCandidates = tryParseAsJson(text)
+        val rawCandidates = if (jsonCandidates != null) {
+            jsonCandidates
+        } else {
+            val rawLines = splitIntoLines(text)
+            rawLines.flatMap { splitByDelimitersIfNoMarker(it) }
+        }
+
+        val candidates = rawCandidates
             .map { cleanToken(it) }
             .filter { isValidItem(it) }
 
@@ -67,26 +79,63 @@ object GroceryListParser {
     }
 
     /**
-     * Splits text into lines, handling different line endings and
-     * also splitting on semicolons which some notes apps use.
+     * If the pasted text is a JSON array (either of plain strings, or of
+     * objects with a "name"/"item"/"title" field), extract item name
+     * candidates directly. Returns null if the text isn't valid JSON.
+     */
+    private fun tryParseAsJson(text: String): List<String>? {
+        val trimmed = text.trim()
+        if (!trimmed.startsWith("[")) return null
+        return try {
+            val array = JSONArray(trimmed)
+            val results = mutableListOf<String>()
+            for (i in 0 until array.length()) {
+                when (val element = array.get(i)) {
+                    is String -> results.add(element)
+                    is JSONObject -> {
+                        val name = element.optString("name", "")
+                            .ifBlank { element.optString("item", "") }
+                            .ifBlank { element.optString("title", "") }
+                        if (name.isNotBlank()) results.add(name)
+                    }
+                    else -> { /* ignore numbers/booleans/nulls */ }
+                }
+            }
+            results
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Splits text into lines, handling different line endings and also
+     * splitting on semicolons, tabs, and pipes which spreadsheet/notes
+     * apps commonly use as item separators.
      */
     private fun splitIntoLines(text: String): List<String> {
         return text
             .replace("\r\n", "\n")
             .replace("\r", "\n")
-            .split("\n", ";")
+            .split("\n", ";", "\t", "|")
             .map { it.trim() }
             .filter { it.isNotBlank() }
     }
 
     /**
-     * If a line has no leading list marker and contains commas, split by comma.
+     * If a line has no leading list marker, split it further on commas,
+     * " and ", or " & " — common ways people write inline lists.
      * If it has a marker, treat the whole line as one item.
      */
-    private fun splitByCommaIfNoMarker(line: String): List<String> {
+    private fun splitByDelimitersIfNoMarker(line: String): List<String> {
         val hasMarker = LEADING_MARKERS.containsMatchIn(line)
-        return if (!hasMarker && line.contains(",")) {
-            line.split(",").map { it.trim() }.filter { it.isNotBlank() }
+        if (hasMarker) return listOf(line)
+
+        val normalized = line
+            .replace(Regex("(?i)\\s+and\\s+"), ",")
+            .replace("&", ",")
+
+        return if (normalized.contains(",")) {
+            normalized.split(",").map { it.trim() }.filter { it.isNotBlank() }
         } else {
             listOf(line)
         }

@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:fillViewport="true"
-    android:background="@drawable/dialog_background_light">
+    android:background="@drawable/dialog_background">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
             android:text="@string/reminder_title"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="?attr/textColorPrimary"
+            android:textColor="@color/white"
             android:layout_marginBottom="20dp" />
 
         <!-- Date -->
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:text="@string/reminder_date"
             android:textSize="14sp"
-            android:textColor="?attr/textColorSecondary"
+            android:textColor="@color/text_secondary_dark"
             android:layout_marginBottom="8dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -36,9 +36,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/pick_date"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            app:strokeColor="@color/primary"
-            android:textColor="@color/primary"
+            app:icon="@drawable/ic_calendar"
+            app:iconTint="@color/primary"
+            style="@style/Widget.GroceryGirlFall.Button.Outlined"
             android:gravity="center_vertical|start"
             android:paddingStart="16dp" />
 
@@ -46,9 +46,9 @@
             android:id="@+id/textViewSelectedDate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
             android:textSize="13sp"
-            android:textColor="@color/primary"
+            android:textColor="@color/primary_light"
             android:visibility="gone" />
 
         <!-- Time (optional) -->
@@ -57,8 +57,8 @@
             android:layout_height="wrap_content"
             android:text="@string/reminder_time"
             android:textSize="14sp"
-            android:textColor="?attr/textColorSecondary"
-            android:layout_marginTop="16dp"
+            android:textColor="@color/text_secondary_dark"
+            android:layout_marginTop="18dp"
             android:layout_marginBottom="8dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -66,9 +66,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/pick_time"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            app:strokeColor="@color/primary"
-            android:textColor="@color/primary"
+            style="@style/Widget.GroceryGirlFall.Button.Outlined"
             android:gravity="center_vertical|start"
             android:paddingStart="16dp" />
 
@@ -76,10 +74,20 @@
             android:id="@+id/textViewSelectedTime"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
             android:text="@string/no_time_set"
             android:textSize="13sp"
-            android:textColor="?attr/textColorSecondary" />
+            android:textColor="@color/text_secondary_dark" />
+
+        <!-- Repeat weekly -->
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/checkboxRepeatWeekly"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/repeat_weekly"
+            android:textColor="@color/white"
+            app:buttonTint="@color/primary" />
 
         <!-- Buttons -->
         <LinearLayout
@@ -94,8 +102,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/cancel"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:textColor="@color/primary" />
+                style="@style/Widget.GroceryGirlFall.Button.Text" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonScheduleReminder"
@@ -103,9 +110,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="@string/schedule_reminder"
-                style="@style/Widget.Material3.Button"
-                app:backgroundTint="@color/primary"
-                android:textColor="@color/white" />
+                style="@style/Widget.GroceryGirlFall.Button.Primary" />
 
         </LinearLayout>
 

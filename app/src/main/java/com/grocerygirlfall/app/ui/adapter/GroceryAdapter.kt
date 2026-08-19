@@ -1,10 +1,9 @@
+// File: ui/adapter/GroceryAdapter.kt
 package com.grocerygirlfall.app.ui.adapter
 
-import android.content.res.Configuration
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -45,6 +44,7 @@ class GroceryAdapter(
                 binding.textViewAmount.visibility = View.GONE
             }
 
+            binding.checkboxCart.setOnCheckedChangeListener(null)
             binding.checkboxCart.isChecked = item.isInCart
             updateCartAppearance(item.isInCart)
 
@@ -56,30 +56,16 @@ class GroceryAdapter(
 
             binding.buttonEdit.setOnClickListener { onEditClick(item) }
             binding.buttonDelete.setOnClickListener { onDeleteClick(item) }
-            binding.cardView.setOnClickListener { onCartToggle(item) }
+            binding.itemRoot.setOnClickListener { onCartToggle(item) }
         }
 
         private fun updateCartAppearance(isInCart: Boolean) {
-            val context = binding.root.context
-            val isDark = (context.resources.configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-
             if (isInCart) {
-                val bgColor = if (isDark) {
-                    ContextCompat.getColor(context, R.color.cart_item_background_dark)
-                } else {
-                    ContextCompat.getColor(context, R.color.cart_item_background_light)
-                }
-                binding.cardView.setCardBackgroundColor(bgColor)
-                binding.textViewItemName.alpha = 0.5f
-                binding.textViewAmount.alpha = 0.5f
+                binding.itemRoot.setBackgroundResource(R.drawable.item_card_background_cart)
+                binding.textViewItemName.alpha = 0.55f
+                binding.textViewAmount.alpha = 0.55f
             } else {
-                val bgColor = if (isDark) {
-                    ContextCompat.getColor(context, R.color.surface_dark_card)
-                } else {
-                    ContextCompat.getColor(context, R.color.surface_light)
-                }
-                binding.cardView.setCardBackgroundColor(bgColor)
+                binding.itemRoot.setBackgroundResource(R.drawable.item_card_background)
                 binding.textViewItemName.alpha = 1.0f
                 binding.textViewAmount.alpha = 1.0f
             }

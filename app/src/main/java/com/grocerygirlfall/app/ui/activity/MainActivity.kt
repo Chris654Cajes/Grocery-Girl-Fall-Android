@@ -1,7 +1,10 @@
+// File: ui/activity/MainActivity.kt
 package com.grocerygirlfall.app.ui.activity
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
@@ -14,28 +17,41 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.snackbar.Snackbar
 import com.grocerygirlfall.app.R
 import com.grocerygirlfall.app.data.entity.GroceryItem
+import com.grocerygirlfall.app.data.entity.PlayerProgress
 import com.grocerygirlfall.app.databinding.ActivityMainBinding
 import com.grocerygirlfall.app.ui.adapter.GroceryAdapter
+import com.grocerygirlfall.app.ui.dialog.AchievementsDialog
 import com.grocerygirlfall.app.ui.dialog.AddEditItemDialog
+import com.grocerygirlfall.app.ui.dialog.ExportDialog
+import com.grocerygirlfall.app.ui.dialog.ImportDialog
 import com.grocerygirlfall.app.ui.dialog.PasteListDialog
+import com.grocerygirlfall.app.ui.dialog.QuestsDialog
 import com.grocerygirlfall.app.ui.dialog.ReminderDialog
+import com.grocerygirlfall.app.ui.dialog.CelebrationDialog
 import com.grocerygirlfall.app.ui.viewmodel.GroceryViewModel
+import com.grocerygirlfall.app.util.DateRangeResolver
+import com.grocerygirlfall.app.util.ExportFormat
 import com.grocerygirlfall.app.util.ExportManager
+import com.grocerygirlfall.app.util.GamificationEvent
+import com.grocerygirlfall.app.util.ImportManager
+import com.grocerygirlfall.app.util.NotificationHelper
 import com.grocerygirlfall.app.util.PreferenceManager
+import com.grocerygirlfall.app.util.RangePreset
 import com.grocerygirlfall.app.util.ReminderManager
-import com.grocerygirlfall.app.util.ThemeManager
+import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelectedListener {
 
@@ -44,62 +60,68 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     private lateinit var adapter: GroceryAdapter
     private lateinit var preferenceManager: PreferenceManager
 
+    private var achievementsDialog: AchievementsDialog? = null
+    private var questsDialog: QuestsDialog? = null
+    private var latestProgress: PlayerProgress? = null
+
     // Notification permission launcher (Android 13+)
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            showReminderDialog()
+            checkExactAlarmThenShowReminder()
         } else {
-            Toast.makeText(this, "Notification permission denied", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.notification_permission_message, Toast.LENGTH_SHORT).show()
         }
     }
 
+    // Exact alarm settings launcher (Android 12+) — result is informational only;
+    // we proceed to the reminder dialog either way since a fallback inexact
+    // alarm is always scheduled if exact permission wasn't granted.
+    private val exactAlarmSettingsLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        showReminderDialog()
+    }
+
+    // Import file picker
+    private val importFileLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) handleImportedFile(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        preferenceManager = PreferenceManager.getInstance(this)
-        AppCompatDelegate.setDefaultNightMode(preferenceManager.getThemeMode())
-
         super.onCreate(savedInstanceState)
+        preferenceManager = PreferenceManager.getInstance(this)
 
-        // Edge-to-edge: let the app draw behind system bars
+        // Defensive: guarantee channels exist even if this Activity is somehow
+        // reached without Application.onCreate having run first.
+        NotificationHelper.createChannels(this)
+
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Apply WindowInsets so content is not obscured by system bars
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
-            // 1. Status bar space for the AppBar
             binding.appBarLayout.setPadding(0, systemBars.top, 0, 0)
-
-            // 2. Navigation bar / side insets for the main content area
-            // We pad left/right but NOT bottom to prevent the FAB from jumping
-            // when the container padding is recalculated.
-            binding.coordinatorLayout.setPadding(
-                systemBars.left,
-                0,
-                systemBars.right,
-                0
-            )
-
-            // 3. Navigation drawer insets (top for status bar, bottom for nav bar)
+            binding.coordinatorLayout.setPadding(systemBars.left, 0, systemBars.right, 0)
             binding.navigationView.setPadding(0, systemBars.top, 0, systemBars.bottom)
 
-            // 4. FAB position and List padding
-            // We only update if bottomInset > 0 to prevent "dropping" when popups appear
             val bottomInset = systemBars.bottom
             if (bottomInset > 0) {
                 val params = binding.fabAddItem.layoutParams as ViewGroup.MarginLayoutParams
                 val baseMargin = TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP, 16f, resources.displayMetrics
+                    TypedValue.COMPLEX_UNIT_DIP, 20f, resources.displayMetrics
                 ).toInt()
                 params.bottomMargin = baseMargin + bottomInset
                 binding.fabAddItem.layoutParams = params
 
                 val basePadding = TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP, 16f, resources.displayMetrics
+                    TypedValue.COMPLEX_UNIT_DIP, 88f, resources.displayMetrics
                 ).toInt()
                 binding.recyclerViewGroceries.setPadding(
                     binding.recyclerViewGroceries.paddingLeft,
@@ -108,7 +130,6 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                     basePadding + bottomInset
                 )
             }
-
             insets
         }
 
@@ -116,6 +137,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         setupDrawer()
         setupRecyclerView()
         setupFab()
+        setupHudButtons()
         observeViewModel()
     }
 
@@ -125,7 +147,6 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         setSupportActionBar(binding.toolbar)
         supportActionBar?.apply {
             setDisplayShowTitleEnabled(true)
-            // Hamburger on the left; icon color is set via navigationIconTint in theme
             setDisplayHomeAsUpEnabled(true)
             setHomeAsUpIndicator(R.drawable.ic_menu)
         }
@@ -134,12 +155,10 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     private fun setupDrawer() {
         binding.navigationView.setNavigationItemSelectedListener(this)
 
-        // Hamburger click opens the drawer directly
         binding.toolbar.setNavigationOnClickListener {
             binding.drawerLayout.openDrawer(GravityCompat.START)
         }
 
-        // Handle back press to close drawer if it's open
         val onBackPressedCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
                 binding.drawerLayout.closeDrawer(GravityCompat.START)
@@ -161,9 +180,11 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         binding.drawerLayout.closeDrawer(GravityCompat.START)
         when (item.itemId) {
             R.id.nav_paste_list -> showPasteListDialog()
-            R.id.nav_export_list -> exportList()
+            R.id.nav_import_list -> showImportDialog()
+            R.id.nav_export_list -> showExportDialog()
             R.id.nav_set_reminder -> requestReminderPermissionAndShow()
-            R.id.nav_toggle_theme -> toggleTheme()
+            R.id.nav_achievements -> showAchievementsDialog()
+            R.id.nav_daily_quests -> showQuestsDialog()
             R.id.nav_clear_all -> showClearAllConfirmation()
         }
         return true
@@ -179,9 +200,9 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_paste_list -> { showPasteListDialog(); true }
-            R.id.action_export_list -> { exportList(); true }
+            R.id.action_import_list -> { showImportDialog(); true }
+            R.id.action_export_list -> { showExportDialog(); true }
             R.id.action_set_reminder -> { requestReminderPermissionAndShow(); true }
-            R.id.action_toggle_theme -> { toggleTheme(); true }
             R.id.action_clear_all -> { showClearAllConfirmation(); true }
             else -> super.onOptionsItemSelected(item)
         }
@@ -206,6 +227,11 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         binding.ivEmptyAdd.setOnClickListener { showAddDialog() }
     }
 
+    private fun setupHudButtons() {
+        binding.buttonAchievements.setOnClickListener { showAchievementsDialog() }
+        binding.buttonQuests.setOnClickListener { showQuestsDialog() }
+    }
+
     // ─── ViewModel Observers ──────────────────────────────────────────────────
 
     private fun observeViewModel() {
@@ -223,6 +249,75 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
         viewModel.lastDeletedItem.observe(this) { item ->
             if (item != null) showUndoSnackbar(item)
+        }
+
+        viewModel.playerProgress.observe(this) { progress ->
+            if (progress != null) {
+                latestProgress = progress
+                bindHud(progress)
+            }
+        }
+
+        viewModel.achievements.observe(this) { achievements ->
+            achievementsDialog?.submitList(achievements)
+        }
+
+        viewModel.dailyQuests.observe(this) { quests ->
+            questsDialog?.submitList(quests)
+        }
+
+        viewModel.gamificationEvent.observe(this) { event ->
+            if (event != null) {
+                handleGamificationEvent(event)
+                viewModel.consumeGamificationEvent()
+            }
+        }
+    }
+
+    private fun bindHud(progress: PlayerProgress) {
+        binding.textPlayerLevel.text = getString(R.string.hud_level, progress.level)
+        binding.textPlayerXp.text =
+            getString(R.string.hud_xp, progress.currentXp, progress.xpRequiredForNextLevel())
+        binding.progressXp.max = progress.xpRequiredForNextLevel().coerceAtLeast(1)
+        binding.progressXp.progress = progress.currentXp
+        binding.textStreak.text = getString(R.string.hud_streak, progress.currentStreak)
+        binding.textCoins.text = getString(R.string.hud_coins, progress.coins)
+    }
+
+    private fun handleGamificationEvent(event: GamificationEvent) {
+        // Show quiet XP/coin toast first (if any and no bigger celebration is queued).
+        if (event.xpGained > 0 && !event.leveledUp && event.unlockedAchievements.isEmpty()) {
+            Toast.makeText(this, getString(R.string.xp_gained_toast, event.xpGained), Toast.LENGTH_SHORT).show()
+        }
+
+        if (event.leveledUp) {
+            CelebrationDialog(
+                context = this,
+                title = getString(R.string.level_up_title),
+                message = getString(R.string.level_up_message, event.newLevel),
+                rewardText = null,
+                iconRes = R.drawable.ic_star_filled
+            ).show()
+        }
+
+        for (achievement in event.unlockedAchievements) {
+            CelebrationDialog(
+                context = this,
+                title = getString(R.string.achievement_unlocked_title),
+                message = achievement.title,
+                rewardText = getString(R.string.quest_reward, achievement.xpReward, achievement.coinReward),
+                iconRes = R.drawable.ic_trophy
+            ).show()
+
+            val notification = NotificationHelper.buildGamificationNotification(
+                this, getString(R.string.achievement_unlocked_title), achievement.title
+            )
+            NotificationHelper.notify(this, NotificationHelper.NOTIFICATION_ID_ACHIEVEMENT, notification)
+        }
+
+        if (event.completedQuests.isNotEmpty()) {
+            val names = event.completedQuests.joinToString(", ") { it.title }
+            showSnackbar("Quest complete: $names")
         }
     }
 
@@ -260,7 +355,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         ).show()
     }
 
-    // ─── Paste / Import ───────────────────────────────────────────────────────
+    // ─── Paste List ───────────────────────────────────────────────────────────
 
     private fun showPasteListDialog() {
         val currentNames = viewModel.allItems.value?.map { it.name } ?: emptyList()
@@ -272,46 +367,90 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                     showSnackbar(getString(R.string.no_items_found))
                 } else {
                     viewModel.importItems(items)
-                    val msg = buildString {
-                        if (items.isNotEmpty()) {
-                            append(getString(R.string.items_imported, items.size))
-                        }
-                        if (skipped > 0) {
-                            if (isNotEmpty()) append(" · ")
-                            append(getString(R.string.duplicates_skipped, skipped))
-                        }
-                    }
-                    showSnackbar(msg)
+                    showSnackbar(buildImportSummary(items.size, skipped))
                 }
             }
         ).show()
     }
 
+    // ─── Import from file ─────────────────────────────────────────────────────
+
+    private fun showImportDialog() {
+        ImportDialog(this) {
+            importFileLauncher.launch(arrayOf("*/*"))
+        }.show()
+    }
+
+    private fun handleImportedFile(uri: Uri) {
+        lifecycleScope.launch {
+            val existingNames = viewModel.getAllNames()
+            val result = ImportManager.importFromUri(this@MainActivity, uri, existingNames)
+            if (!result.success) {
+                showSnackbar(getString(R.string.import_failed))
+                return@launch
+            }
+            if (result.newItems.isEmpty() && result.skippedDuplicates == 0) {
+                showSnackbar(getString(R.string.no_items_found))
+            } else {
+                viewModel.importItems(result.newItems)
+                showSnackbar(buildImportSummary(result.newItems.size, result.skippedDuplicates))
+            }
+        }
+    }
+
+    private fun buildImportSummary(added: Int, skipped: Int): String {
+        return buildString {
+            if (added > 0) append(getString(R.string.items_imported, added))
+            if (skipped > 0) {
+                if (isNotEmpty()) append(" \u00b7 ")
+                append(getString(R.string.duplicates_skipped, skipped))
+            }
+        }
+    }
+
     // ─── Export ───────────────────────────────────────────────────────────────
 
-    private fun exportList() {
-        val items = viewModel.allItems.value ?: emptyList()
-        if (items.isEmpty()) {
-            showSnackbar(getString(R.string.export_empty))
-            return
-        }
+    private fun showExportDialog() {
+        ExportDialog(this) { preset, customStart, customEnd, format ->
+            generateExport(preset, customStart, customEnd, format)
+        }.show()
+    }
 
-        val uri = ExportManager.exportToTxt(this, items)
-        if (uri == null) {
-            showSnackbar(getString(R.string.export_failed))
-            return
-        }
-
-        Snackbar.make(binding.coordinatorLayout, getString(R.string.export_success), Snackbar.LENGTH_LONG)
-            .setAction(getString(R.string.share_list)) {
-                startActivity(
-                    android.content.Intent.createChooser(
-                        ExportManager.buildShareIntent(uri),
-                        getString(R.string.export_title)
-                    )
-                )
+    private fun generateExport(
+        preset: RangePreset,
+        customStart: LocalDate?,
+        customEnd: LocalDate?,
+        format: ExportFormat
+    ) {
+        lifecycleScope.launch {
+            val resolved = DateRangeResolver.resolve(preset, customStart, customEnd)
+            val items = viewModel.getItemsInRange(resolved.startMs, resolved.endMs)
+            if (items.isEmpty()) {
+                showSnackbar(getString(R.string.export_empty))
+                return@launch
             }
-            .show()
+
+            val progress = latestProgress ?: PlayerProgress()
+            val uris = ExportManager.exportReport(this@MainActivity, items, progress, resolved.label, format)
+
+            if (uris.isEmpty()) {
+                showSnackbar(getString(R.string.export_failed))
+                return@launch
+            }
+
+            viewModel.recordExport()
+
+            Snackbar.make(binding.coordinatorLayout, getString(R.string.export_success), Snackbar.LENGTH_LONG)
+                .setAction(getString(R.string.share_list)) {
+                    startActivity(
+                        Intent.createChooser(
+                            ExportManager.buildShareIntent(uris),
+                            getString(R.string.export_title)
+                        )
+                    )
+                }
+                .show()
+        }
     }
 
     // ─── Reminder ─────────────────────────────────────────────────────────────
@@ -321,13 +460,13 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             when {
                 ContextCompat.checkSelfPermission(
                     this, Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED -> showReminderDialog()
+                ) == PackageManager.PERMISSION_GRANTED -> checkExactAlarmThenShowReminder()
 
                 shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) -> {
                     AlertDialog.Builder(this)
-                        .setTitle("Notification Permission")
-                        .setMessage("This app needs notification permission to send you shopping reminders.")
-                        .setPositiveButton("Grant") { _, _ ->
+                        .setTitle(R.string.notification_permission_title)
+                        .setMessage(R.string.notification_permission_message)
+                        .setPositiveButton(R.string.grant) { _, _ ->
                             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         }
                         .setNegativeButton(R.string.cancel, null)
@@ -337,28 +476,54 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 else -> notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         } else {
+            checkExactAlarmThenShowReminder()
+        }
+    }
+
+    private fun checkExactAlarmThenShowReminder() {
+        if (!ReminderManager.canScheduleExactAlarms(this)) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.exact_alarm_permission_title)
+                .setMessage(getString(R.string.exact_alarm_permission_message, getString(R.string.app_name)))
+                .setPositiveButton(R.string.open_settings) { _, _ ->
+                    exactAlarmSettingsLauncher.launch(ReminderManager.buildExactAlarmSettingsIntent(this))
+                }
+                .setNegativeButton(R.string.cancel) { _, _ -> showReminderDialog() }
+                .setOnCancelListener { showReminderDialog() }
+                .show()
+        } else {
             showReminderDialog()
         }
     }
 
     private fun showReminderDialog() {
-        ReminderDialog(this) { triggerAtMs, displayText ->
-            ReminderManager.scheduleReminder(
-                this,
-                triggerAtMs,
-                getString(R.string.reminder_message)
-            )
+        ReminderDialog(this) { triggerAtMs, displayText, repeatWeekly ->
+            val message = getString(R.string.reminder_message)
+            ReminderManager.scheduleReminder(this, triggerAtMs, message, repeatWeekly)
             preferenceManager.setReminderTimeMs(triggerAtMs)
+            preferenceManager.setReminderMessage(message)
+            preferenceManager.setReminderRepeatWeekly(repeatWeekly)
+            viewModel.recordReminderSet()
             showSnackbar(getString(R.string.reminder_set_success, displayText))
         }.show()
     }
 
-    // ─── Theme ────────────────────────────────────────────────────────────────
+    // ─── Achievements & Quests ────────────────────────────────────────────────
 
-    private fun toggleTheme() {
-        ThemeManager.toggle(this)
-        // Recreate so the new theme is fully applied
-        recreate()
+    private fun showAchievementsDialog() {
+        val current = viewModel.achievements.value ?: emptyList()
+        val dialog = AchievementsDialog(this, current)
+        dialog.setOnDismissListener { achievementsDialog = null }
+        achievementsDialog = dialog
+        dialog.show()
+    }
+
+    private fun showQuestsDialog() {
+        val current = viewModel.dailyQuests.value ?: emptyList()
+        val dialog = QuestsDialog(this, current) { quest -> viewModel.claimQuest(quest.id) }
+        dialog.setOnDismissListener { questsDialog = null }
+        questsDialog = dialog
+        dialog.show()
     }
 
     // ─── Clear All ────────────────────────────────────────────────────────────

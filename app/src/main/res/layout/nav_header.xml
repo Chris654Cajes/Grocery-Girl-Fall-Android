@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="24dp"
     android:paddingTop="48dp"
-    android:background="?attr/colorPrimary">
+    android:background="@drawable/hud_panel_background">
 
     <ImageView
         android:layout_width="64dp"
         android:layout_height="64dp"
-        android:src="@drawable/app_icon"
+        android:background="@drawable/circle_avatar_background"
+        android:padding="12dp"
+        android:src="@drawable/ic_avatar"
+        app:tint="@color/primary"
         android:contentDescription="@string/app_name" />
 
     <TextView
@@ -29,7 +33,6 @@
         android:layout_marginTop="4dp"
         android:text="@string/navigation_menu"
         android:textSize="14sp"
-        android:textColor="@color/white"
-        android:alpha="0.8" />
+        android:textColor="@color/primary_light" />
 
 </LinearLayout>

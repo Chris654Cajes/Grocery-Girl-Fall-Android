@@ -5,7 +5,7 @@
     <!--
         DO NOT set android:tint here.
         Icon color is inherited from colorControlNormal defined in
-        Widget.GroceryGirlFall.Toolbar (white in light, neon-cyan in dark).
+        Widget.GroceryGirlFall.Toolbar (white, always — dark theme only).
     -->
 
     <item
@@ -14,6 +14,13 @@
         android:title="@string/paste_list"
         app:showAsAction="ifRoom"
         android:contentDescription="@string/cd_paste_list" />
+
+    <item
+        android:id="@+id/action_import_list"
+        android:icon="@drawable/ic_import"
+        android:title="@string/import_list"
+        app:showAsAction="ifRoom"
+        android:contentDescription="@string/cd_import_list" />
 
     <item
         android:id="@+id/action_export_list"
@@ -28,13 +35,6 @@
         android:title="@string/set_reminder"
         app:showAsAction="ifRoom"
         android:contentDescription="@string/cd_set_reminder" />
-
-    <item
-        android:id="@+id/action_toggle_theme"
-        android:icon="@drawable/ic_theme"
-        android:title="@string/theme_settings"
-        app:showAsAction="ifRoom"
-        android:contentDescription="@string/cd_theme_toggle" />
 
     <item
         android:id="@+id/action_clear_all"

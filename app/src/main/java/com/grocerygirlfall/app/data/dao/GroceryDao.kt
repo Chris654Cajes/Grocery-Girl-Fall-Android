@@ -17,55 +17,40 @@ import com.grocerygirlfall.app.data.entity.GroceryItem
 @Dao
 interface GroceryDao {
 
-    /**
-     * Insert a new grocery item into the database.
-     * If a conflict occurs, the item will be replaced.
-     *
-     * @param item The grocery item to insert
-     * @return The row ID of the inserted item
-     */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: GroceryItem): Long
 
-    /**
-     * Update an existing grocery item in the database.
-     *
-     * @param item The grocery item with updated values
-     */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(items: List<GroceryItem>): List<Long>
+
     @Update
     suspend fun update(item: GroceryItem)
 
-    /**
-     * Delete a grocery item from the database.
-     *
-     * @param item The grocery item to delete
-     */
     @Delete
     suspend fun delete(item: GroceryItem)
 
     /**
      * Get all grocery items ordered by timestamp (newest first).
      * Returns LiveData so the UI can observe changes.
-     *
-     * @return LiveData list of all grocery items
      */
     @Query("SELECT * FROM grocery_items ORDER BY timestamp DESC")
     fun getAllItems(): LiveData<List<GroceryItem>>
 
-    /**
-     * Delete all grocery items from the database.
-     */
+    @Query("SELECT * FROM grocery_items ORDER BY timestamp DESC")
+    suspend fun getAllItemsSync(): List<GroceryItem>
+
+    /** Items added within an inclusive epoch-millisecond timestamp range, for report export. */
+    @Query("SELECT * FROM grocery_items WHERE timestamp BETWEEN :startMs AND :endMs ORDER BY timestamp DESC")
+    suspend fun getItemsInRange(startMs: Long, endMs: Long): List<GroceryItem>
+
+    /** Delete all grocery items from the database. */
     @Query("DELETE FROM grocery_items")
     suspend fun clearAll()
 
-    /**
-     * Toggle the cart status of a grocery item.
-     *
-     * @param id The ID of the grocery item
-     * @param isInCart The new cart status
-     */
+    /** Toggle the cart status of a grocery item. */
     @Query("UPDATE grocery_items SET is_in_cart = :isInCart WHERE id = :id")
     suspend fun updateCartStatus(id: Long, isInCart: Boolean)
 
-    
+    @Query("SELECT name FROM grocery_items")
+    suspend fun getAllNames(): List<String>
 }

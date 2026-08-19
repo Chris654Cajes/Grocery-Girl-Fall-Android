@@ -7,24 +7,30 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.grocerygirlfall.app.data.dao.AchievementDao
+import com.grocerygirlfall.app.data.dao.DailyQuestDao
 import com.grocerygirlfall.app.data.dao.GroceryDao
+import com.grocerygirlfall.app.data.dao.PlayerProgressDao
+import com.grocerygirlfall.app.data.entity.Achievement
+import com.grocerygirlfall.app.data.entity.DailyQuest
 import com.grocerygirlfall.app.data.entity.GroceryItem
+import com.grocerygirlfall.app.data.entity.PlayerProgress
 
 /**
  * Room database for the Grocery Girl Fall app.
  * This is a singleton that manages the database instance.
  */
 @Database(
-    entities = [GroceryItem::class],
-    version = 2,
+    entities = [GroceryItem::class, PlayerProgress::class, Achievement::class, DailyQuest::class],
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
-    /**
-     * Returns the DAO for grocery items.
-     */
     abstract fun groceryDao(): GroceryDao
+    abstract fun playerProgressDao(): PlayerProgressDao
+    abstract fun achievementDao(): AchievementDao
+    abstract fun dailyQuestDao(): DailyQuestDao
 
     companion object {
         @Volatile
@@ -37,13 +43,69 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        /**
-         * Gets the singleton database instance.
-         * Creates the database if it doesn't exist.
-         *
-         * @param context The application context
-         * @return The AppDatabase instance
-         */
+        // Migration from version 2 to 3: Add gamification tables. Existing
+        // grocery_items data is preserved; only new tables are created.
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `player_progress` (
+                        `id` INTEGER NOT NULL,
+                        `level` INTEGER NOT NULL,
+                        `currentXp` INTEGER NOT NULL,
+                        `coins` INTEGER NOT NULL,
+                        `currentStreak` INTEGER NOT NULL,
+                        `longestStreak` INTEGER NOT NULL,
+                        `lastActiveEpochDay` INTEGER NOT NULL,
+                        `totalItemsAdded` INTEGER NOT NULL,
+                        `totalItemsCompleted` INTEGER NOT NULL,
+                        `totalListsCleared` INTEGER NOT NULL,
+                        `totalImports` INTEGER NOT NULL,
+                        `totalExports` INTEGER NOT NULL,
+                        `totalRemindersSet` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `achievements` (
+                        `key` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `description` TEXT NOT NULL,
+                        `iconKey` TEXT NOT NULL,
+                        `xpReward` INTEGER NOT NULL,
+                        `coinReward` INTEGER NOT NULL,
+                        `targetValue` INTEGER NOT NULL,
+                        `currentValue` INTEGER NOT NULL,
+                        `isUnlocked` INTEGER NOT NULL,
+                        `unlockedAtMs` INTEGER NOT NULL,
+                        PRIMARY KEY(`key`)
+                    )
+                    """.trimIndent()
+                )
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `daily_quests` (
+                        `id` INTEGER NOT NULL,
+                        `questKey` TEXT NOT NULL,
+                        `epochDay` INTEGER NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `description` TEXT NOT NULL,
+                        `iconKey` TEXT NOT NULL,
+                        `targetValue` INTEGER NOT NULL,
+                        `xpReward` INTEGER NOT NULL,
+                        `coinReward` INTEGER NOT NULL,
+                        `currentValue` INTEGER NOT NULL,
+                        `isCompleted` INTEGER NOT NULL,
+                        `isClaimed` INTEGER NOT NULL,
+                        PRIMARY KEY(`id` AUTOINCREMENT)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -51,7 +113,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "grocery_girl_fall_database"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

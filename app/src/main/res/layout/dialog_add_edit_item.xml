@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:fillViewport="true"
-    android:background="@drawable/dialog_background_light">
+    android:background="@drawable/dialog_background">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -21,7 +21,7 @@
             android:text="@string/add_new_item"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="?attr/textColorPrimary"
+            android:textColor="@color/white"
             android:layout_marginBottom="24dp" />
 
         <!-- Item Name Input -->
@@ -41,8 +41,8 @@
                 android:inputType="textCapWords"
                 android:maxLines="1"
                 android:imeOptions="actionNext"
-                android:textColor="?attr/textColorPrimary"
-                android:textColorHint="?attr/textColorSecondary" />
+                android:textColor="@color/white"
+                android:textColorHint="@color/text_secondary_dark" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -53,7 +53,7 @@
             android:layout_marginTop="16dp"
             android:text="@string/quantity"
             android:textSize="14sp"
-            android:textColor="?attr/textColorSecondary"
+            android:textColor="@color/text_secondary_dark"
             android:layout_marginBottom="8dp" />
 
         <com.google.android.material.switchmaterial.SwitchMaterial
@@ -83,8 +83,8 @@
                 android:inputType="number"
                 android:maxLines="1"
                 android:imeOptions="actionDone"
-                android:textColor="?attr/textColorPrimary"
-                android:textColorHint="?attr/textColorSecondary" />
+                android:textColor="@color/white"
+                android:textColorHint="@color/text_secondary_dark" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -114,8 +114,8 @@
                     android:layout_height="wrap_content"
                     android:inputType="numberDecimal"
                     android:maxLines="1"
-                    android:textColor="?attr/textColorPrimary"
-                    android:textColorHint="?attr/textColorSecondary" />
+                    android:textColor="@color/white"
+                    android:textColorHint="@color/text_secondary_dark" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -135,7 +135,7 @@
                     android:layout_height="wrap_content"
                     android:inputType="none"
                     android:maxLines="1"
-                    android:textColor="?attr/textColorPrimary" />
+                    android:textColor="@color/white" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -154,8 +154,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/cancel"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:textColor="@color/primary" />
+                style="@style/Widget.GroceryGirlFall.Button.Text" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonSave"
@@ -163,9 +162,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="@string/save"
-                style="@style/Widget.Material3.Button"
-                app:backgroundTint="@color/primary"
-                android:textColor="@color/white" />
+                style="@style/Widget.GroceryGirlFall.Button.Primary" />
 
         </LinearLayout>
 

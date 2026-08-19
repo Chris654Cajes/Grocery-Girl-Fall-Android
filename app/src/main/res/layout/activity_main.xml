@@ -12,7 +12,8 @@
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/coordinatorLayout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@color/background_dark">
 
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/appBarLayout"
@@ -21,16 +22,6 @@
             android:background="?attr/appBarBackground"
             android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
 
-            <!--
-                The toolbar is styled via Widget.GroceryGirlFall.Toolbar (values / values-night).
-                Light:  orange background, white title + navigation icon + action icons
-                Dark:   deep-space background, neon-cyan title + navigation icon + action icons
-
-                android:theme="ThemeOverlay.AppCompat.Dark.ActionBar" on the AppBarLayout
-                ensures the overflow popup and action icons are treated as "on dark" in both
-                themes — combined with colorControlNormal in the custom Toolbar style this
-                guarantees every icon is visible.
-            -->
             <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/toolbar"
                 style="@style/Widget.GroceryGirlFall.Toolbar"
@@ -43,76 +34,244 @@
 
         </com.google.android.material.appbar.AppBarLayout>
 
-        <!-- ── List + empty state ── -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerViewGroceries"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:padding="16dp"
-                android:clipToPadding="false"
-                tools:listitem="@layout/item_grocery" />
-
+            <!-- ══════════════ PLAYER HUD ══════════════ -->
             <LinearLayout
-                android:id="@+id/emptyStateLayout"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
+                android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="32dp"
-                android:visibility="gone">
+                android:background="@drawable/hud_panel_background"
+                android:layout_margin="16dp"
+                android:padding="16dp">
 
-                <ImageView
-                    android:id="@+id/ivEmptyAdd"
-                    android:layout_width="120dp"
-                    android:layout_height="120dp"
-                    android:src="@drawable/ic_add"
-                    android:alpha="0.3"
-                    android:contentDescription="@string/empty_list"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    app:tint="@color/primary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
+                <!-- Row 1: avatar, level, streak, coins -->
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/empty_list"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="?attr/textColorPrimary" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                    <FrameLayout
+                        android:layout_width="52dp"
+                        android:layout_height="52dp">
+                        <ImageView
+                            android:layout_width="52dp"
+                            android:layout_height="52dp"
+                            android:background="@drawable/circle_avatar_background"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_avatar"
+                            app:tint="@color/primary"
+                            android:contentDescription="@string/cd_player_avatar" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="12dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/textPlayerLevel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/white"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            tools:text="Lv. 4" />
+
+                        <ProgressBar
+                            android:id="@+id/progressXp"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="10dp"
+                            android:layout_marginTop="4dp"
+                            android:max="100"
+                            android:progress="40"
+                            android:progressDrawable="@drawable/xp_bar_progress" />
+
+                        <TextView
+                            android:id="@+id/textPlayerXp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:textColor="@color/text_secondary_dark"
+                            android:textSize="11sp"
+                            tools:text="40 / 180 XP" />
+
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Row 2: streak + coins pills, achievements + quests buttons -->
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/empty_list_hint"
-                    android:textSize="14sp"
-                    android:textColor="?attr/textColorSecondary" />
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/pill_badge_background"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_flame"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:id="@+id/textStreak"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:textColor="@color/white"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            tools:text="3 day streak" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/pill_badge_background"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_coin"
+                            app:tint="@color/primary_light" />
+
+                        <TextView
+                            android:id="@+id/textCoins"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:textColor="@color/white"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            tools:text="120" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
+                    <ImageButton
+                        android:id="@+id/buttonQuests"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/calendar_nav_button_background"
+                        android:src="@drawable/ic_quest"
+                        app:tint="@color/primary"
+                        android:contentDescription="@string/cd_view_quests" />
+
+                    <ImageButton
+                        android:id="@+id/buttonAchievements"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/calendar_nav_button_background"
+                        android:src="@drawable/ic_trophy"
+                        app:tint="@color/primary"
+                        android:contentDescription="@string/cd_view_achievements" />
+
+                </LinearLayout>
 
             </LinearLayout>
+            <!-- ══════════════ END PLAYER HUD ══════════════ -->
+
+            <!-- ── List + empty state ── -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerViewGroceries"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="88dp"
+                    android:clipToPadding="false"
+                    tools:listitem="@layout/item_grocery" />
+
+                <LinearLayout
+                    android:id="@+id/emptyStateLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="32dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/ivEmptyAdd"
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:src="@drawable/ic_add"
+                        android:alpha="0.5"
+                        android:contentDescription="@string/empty_list"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        app:tint="@color/primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/empty_list"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/white" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/empty_list_hint"
+                        android:textSize="14sp"
+                        android:gravity="center"
+                        android:textColor="@color/text_secondary_dark" />
+
+                </LinearLayout>
+
+            </FrameLayout>
 
         </LinearLayout>
 
-        <!-- FAB: orange in both themes -->
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/fabAddItem"
+            style="@style/Widget.GroceryGirlFall.FAB"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="20dp"
             android:contentDescription="@string/cd_add_item"
-            app:backgroundTint="@color/black"
-            app:borderWidth="8dp"
-            app:tint="@color/primary"
             app:srcCompat="@drawable/ic_add" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
@@ -123,6 +282,9 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
+        android:background="@color/surface_dark"
+        app:itemIconTint="@color/primary"
+        app:itemTextColor="@color/white"
         app:headerLayout="@layout/nav_header"
         app:menu="@menu/menu_drawer" />
 

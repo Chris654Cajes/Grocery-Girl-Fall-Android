@@ -1,26 +1,14 @@
+// File: util/PreferenceManager.kt
 package com.grocerygirlfall.app.util
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.appcompat.app.AppCompatDelegate
 
 class PreferenceManager(context: Context) {
 
     private val prefs: SharedPreferences = context.getSharedPreferences(
         PREFS_NAME, Context.MODE_PRIVATE
     )
-
-    fun getThemeMode(): Int {
-        return prefs.getInt(KEY_THEME_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-    }
-
-    fun setThemeMode(mode: Int) {
-        prefs.edit().putInt(KEY_THEME_MODE, mode).apply()
-    }
-
-    fun isDarkMode(): Boolean {
-        return getThemeMode() == AppCompatDelegate.MODE_NIGHT_YES
-    }
 
     /** Persists the scheduled reminder epoch milliseconds for boot-restore. */
     fun setReminderTimeMs(timeMs: Long) {
@@ -31,10 +19,36 @@ class PreferenceManager(context: Context) {
         return prefs.getLong(KEY_REMINDER_TIME_MS, 0L)
     }
 
+    fun setReminderMessage(message: String) {
+        prefs.edit().putString(KEY_REMINDER_MESSAGE, message).apply()
+    }
+
+    fun getReminderMessage(): String? {
+        return prefs.getString(KEY_REMINDER_MESSAGE, null)
+    }
+
+    fun setReminderRepeatWeekly(repeat: Boolean) {
+        prefs.edit().putBoolean(KEY_REMINDER_REPEAT, repeat).apply()
+    }
+
+    fun getReminderRepeatWeekly(): Boolean {
+        return prefs.getBoolean(KEY_REMINDER_REPEAT, false)
+    }
+
+    fun isDarkMode(): Boolean {
+        return prefs.getInt(KEY_THEME_MODE, 0) == 3
+    }
+
+    fun setThemeMode(mode: Int) {
+        prefs.edit().putInt(KEY_THEME_MODE, mode).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "grocery_girl_fall_prefs"
-        private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_REMINDER_TIME_MS = "reminder_time_ms"
+        private const val KEY_REMINDER_MESSAGE = "reminder_message"
+        private const val KEY_REMINDER_REPEAT = "reminder_repeat_weekly"
+        private const val KEY_THEME_MODE = "theme_mode"
 
         @Volatile
         private var INSTANCE: PreferenceManager? = null

@@ -2,14 +2,13 @@
 <resources>
 
     <!-- ══════════════════════════════════════════════════
-         BASE APPLICATION THEME  –  LIGHT (orange)
-         Status bar = #FFAA75 (primary)
-         Toolbar    = #FFAA75 (primary) with WHITE text/icons
-         windowLightStatusBar = false → system draws WHITE icons on the orange bar
+         ARCADE QUEST — dark theme, ALWAYS ON.
+         The app no longer ships a light theme; every surface,
+         status bar, and nav bar uses the deep arcade backdrop
+         with the four-tone orange accent palette on top.
     ══════════════════════════════════════════════════ -->
-    <style name="Theme.GroceryGirlFall" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.GroceryGirlFall" parent="Theme.Material3.Dark.NoActionBar">
 
-        <!-- Brand palette -->
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary_dark</item>
         <item name="colorOnPrimary">@color/white</item>
@@ -18,46 +17,78 @@
         <item name="colorSecondaryVariant">@color/primary_dark</item>
         <item name="colorOnSecondary">@color/white</item>
 
-        <!-- Status bar: same orange as original; force LIGHT (white) icons on it -->
-        <item name="android:statusBarColor">@color/primary</item>
+        <item name="colorTertiary">@color/primary_light</item>
+        <item name="colorOnTertiary">@color/background_dark</item>
+
+        <item name="android:statusBarColor">@color/background_dark</item>
         <item name="android:windowLightStatusBar">false</item>
 
-        <!-- Navigation bar: white background with dark icons -->
-        <item name="android:navigationBarColor">@color/background_light</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:navigationBarColor">@color/background_dark</item>
+        <item name="android:windowLightNavigationBar">false</item>
 
-        <!-- Backgrounds -->
-        <item name="android:colorBackground">@color/background_light</item>
-        <item name="colorSurface">@color/surface_light</item>
-        <item name="colorOnSurface">@color/text_primary_light</item>
-        <item name="colorSurfaceVariant">@color/surface_light</item>
+        <item name="android:colorBackground">@color/background_dark</item>
+        <item name="colorSurface">@color/surface_dark</item>
+        <item name="colorOnSurface">@color/text_primary_dark</item>
+        <item name="colorSurfaceVariant">@color/surface_dark_elevated</item>
+        <item name="colorOnSurfaceVariant">@color/primary</item>
 
-        <!-- Text -->
-        <item name="android:textColorPrimary">@color/text_primary_light</item>
-        <item name="android:textColorSecondary">@color/text_secondary_light</item>
-        <item name="textColorPrimary">@color/text_primary_light</item>
-        <item name="textColorSecondary">@color/text_secondary_light</item>
+        <item name="android:textColorPrimary">@color/text_primary_dark</item>
+        <item name="android:textColorSecondary">@color/text_secondary_dark</item>
+        <item name="textColorPrimary">@color/text_primary_dark</item>
+        <item name="textColorSecondary">@color/text_secondary_dark</item>
 
-        <!-- FAB -->
         <item name="floatingActionButtonStyle">@style/Widget.GroceryGirlFall.FAB</item>
 
-        <item name="appBarBackground">@color/primary</item>
+        <item name="appBarBackground">@color/surface_dark</item>
+
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.GroceryGirlFall.Dialog</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.GroceryGirlFall.Dialog</item>
 
     </style>
 
-    <!-- FAB: orange background, white icon -->
+    <!-- FAB: primary orange background, white icon, thin dark border for arcade "cabinet button" feel -->
     <style name="Widget.GroceryGirlFall.FAB" parent="Widget.Material3.FloatingActionButton.Primary">
         <item name="backgroundTint">@color/primary</item>
         <item name="tint">@color/white</item>
+        <item name="borderWidth">0dp</item>
     </style>
 
-    <!-- Toolbar: orange background, WHITE title and hamburger icon -->
+    <!-- Toolbar: arcade surface background, white title/icons, orange accent underline handled in layout -->
     <style name="Widget.GroceryGirlFall.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">?attr/appBarBackground</item>
         <item name="titleTextColor">@color/white</item>
         <item name="navigationIconTint">@color/white</item>
-        <!-- Overflow / action icon tint — forces all menu icons to white -->
         <item name="colorControlNormal">@color/white</item>
+    </style>
+
+    <!-- Chunky "arcade button" style for primary CTAs -->
+    <style name="Widget.GroceryGirlFall.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/primary</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <style name="Widget.GroceryGirlFall.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/primary</item>
+        <item name="strokeWidth">2dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.GroceryGirlFall.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/primary_light</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="ThemeOverlay.GroceryGirlFall.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface_dark_elevated</item>
+        <item name="colorOnSurface">@color/white</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.GroceryGirlFall.Button.Text</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.GroceryGirlFall.Button.Text</item>
     </style>
 
 </resources>

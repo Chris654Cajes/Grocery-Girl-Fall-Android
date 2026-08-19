@@ -1,48 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ── Original Light Theme Colors (UNCHANGED) ── -->
+    <!-- ══════════════════════════════════════════════
+         GROCERY GIRL FALL — ARCADE QUEST palette
+         Only these four accent tones are used across every
+         widget/element in the app. All text is white.
+    ══════════════════════════════════════════════ -->
     <color name="primary">#FFAA75</color>
+    <color name="accent">#FF8A65</color>
     <color name="primary_dark">#E69560</color>
     <color name="primary_light">#FFCC99</color>
-    <color name="accent">#FF8A65</color>
 
-    <color name="background_light">#FFFFFF</color>
-    <color name="surface_light">#FAFAFA</color>
+    <!-- Deep arcade-cabinet backdrop (near-black, warm undertone so the
+         four accent tones pop). Not a "widget" color — the game backdrop. -->
+    <color name="background_dark">#0B0705</color>
+    <color name="surface_dark">#150F0A</color>
+    <color name="surface_dark_elevated">#1D140D</color>
+    <color name="surface_dark_card">#20160E</color>
+    <color name="cart_item_background_dark">#241A10</color>
+    <color name="divider_neon">#40FFAA75</color>
+    <color name="neon_purple">#BB86FC</color>
 
-    <color name="text_primary_light">#212121</color>
-    <color name="text_secondary_light">#757575</color>
+    <!-- All copy is white per spec -->
+    <color name="text_primary_dark">#FFFFFF</color>
+    <color name="text_secondary_dark">#CCFFFFFF</color>
 
-    <color name="cart_item_background_light">#FFE4CC</color>
-
-    <color name="divider_light">#E0E0E0</color>
-
-    <!-- ── Alien Neon / Cyberpunk Dark Colors ── -->
-    <!-- Deep-space backgrounds -->
-    <color name="background_dark">#030810</color>
-    <color name="surface_dark">#060F1E</color>
-    <color name="surface_dark_elevated">#0A1628</color>
-    <color name="surface_dark_card">#0D1F38</color>
-
-    <!-- Neon accents -->
-    <color name="neon_purple">#BF00FF</color>
-    <color name="neon_purple_dim">#9900CC</color>
-    <color name="neon_green">#00FF88</color>
-
-    <!-- Dark text — high contrast on deep-space background -->
-    <color name="text_primary_dark">#E8F4FF</color>
-
-    <!-- Cart item tinted dark -->
-    <color name="cart_item_background_dark">#0A1E12</color>
-
-    <!-- Neon borders -->
-    <color name="divider_neon">#33BF00FF</color>
-
-    <!-- ── Shared / Status Colors ── -->
+    <!-- Status (kept distinct from the 4-tone palette only for pass/fail meaning) -->
     <color name="success">#4CAF50</color>
-    <color name="error">#F44336</color>
-    <color name="warning">#FF9800</color>
+    <color name="error">#FF5252</color>
+    <color name="warning">#FFCC99</color>
+    <color name="gold">#FFD54F</color>
 
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="transparent">#00000000</color>
+
+    <!-- Overlay scrims for calendar/dialog chrome -->
+    <color name="surface_light">#FFF5EE</color>
+
+    <!-- Overlay scrims for calendar/dialog chrome -->
+    <color name="scrim">#B3000000</color>
 </resources>
