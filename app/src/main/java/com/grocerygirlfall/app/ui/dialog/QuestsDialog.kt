@@ -1,4 +1,3 @@
-// File: ui/dialog/QuestsDialog.kt
 package com.grocerygirlfall.app.ui.dialog
 
 import android.app.Dialog
@@ -10,14 +9,14 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.view.Window
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.grocerygirlfall.app.data.entity.DailyQuest
+import com.grocerygirlfall.app.data.entity.Quest
 import com.grocerygirlfall.app.databinding.DialogQuestsBinding
 import com.grocerygirlfall.app.ui.adapter.QuestAdapter
 
 class QuestsDialog(
     context: Context,
-    private val initialQuests: List<DailyQuest>,
-    private val onClaim: (DailyQuest) -> Unit
+    private val initialQuests: List<Quest>,
+    private val onClaim: (Quest) -> Unit
 ) : Dialog(context) {
 
     private lateinit var binding: DialogQuestsBinding
@@ -42,7 +41,7 @@ class QuestsDialog(
         submitList(initialQuests)
     }
 
-    fun submitList(quests: List<DailyQuest>) {
+    fun submitList(quests: List<Quest>) {
         adapter.submitList(quests)
     }
 }

@@ -43,12 +43,21 @@ class PreferenceManager(context: Context) {
         prefs.edit().putInt(KEY_THEME_MODE, mode).apply()
     }
 
+    fun isFirstRun(): Boolean {
+        return prefs.getBoolean(KEY_FIRST_RUN, true)
+    }
+
+    fun setFirstRunCompleted() {
+        prefs.edit().putBoolean(KEY_FIRST_RUN, false).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "grocery_girl_fall_prefs"
         private const val KEY_REMINDER_TIME_MS = "reminder_time_ms"
         private const val KEY_REMINDER_MESSAGE = "reminder_message"
         private const val KEY_REMINDER_REPEAT = "reminder_repeat_weekly"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_FIRST_RUN = "first_run"
 
         @Volatile
         private var INSTANCE: PreferenceManager? = null

@@ -37,6 +37,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.activity.IntroActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- ReminderReceiver: fires the notification -->
         <receiver
             android:name=".receiver.ReminderReceiver"

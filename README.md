@@ -1,45 +1,48 @@
-# Grocery Girl Fall 🛒
+# Grocery Girl Fall: Arcade Quest 🛒🎮
 
-A clean and aesthetic grocery shopping list app for Android, built with Kotlin and modern Android architecture components. Version 2.0 with enhanced features like reminders, exports, and a modern edge-to-edge UI.
+A clean, aesthetic, and gamified grocery shopping list app for Android. Built with Kotlin and modern Android architecture components, this app turns mundane shopping trips into an arcade adventure.
 
 ## Features
 
-- **Add Grocery Items**: Create items with name, quantity, or measurement units.
-- **Manage Cart**: Toggle items as "in cart" with visual feedback.
-- **Edit & Delete**: Modify existing items or remove them with undo support.
-- **Paste & Import**: Quickly import a list of items from your clipboard.
-- **Export & Share**: Save your list to a text file and share it via other apps.
-- **Smart Reminders**: Schedule notifications to remind you when it's time to shop.
-- **Edge-to-Edge UI**: Modern immersive experience with content drawing behind system bars.
-- **Navigation Drawer**: Easy access to advanced features like clearing all, export, and themes.
-- **Light/Dark Theme**: Beautifully crafted themes for day and night use.
-- **Material Design 3**: Modern UI following Material You guidelines.
+### 🎮 Gamification System
+- **Level & XP**: Earn XP by adding and completing items. Level up to become a Grocery Legend.
+- **Quest Log**: Conquer **Daily, Weekly, and Monthly** quests. From "Stock Up" (Daily) to "Grocery Legend" (Monthly).
+- **Achievements**: Unlock specialized badges like "Century Club", "Streak Warrior", and "Tidy Shopper".
+- **Daily Streaks**: Maintain your shopping momentum to earn bonus rewards.
+- **Arcade HUD**: Real-time tracking of Level, XP progress, Coins, and Streaks.
+
+### 📝 List Management
+- **Smart Parsing**: Paste multi-line text in any format, and our parser will extract items automatically.
+- **Quantities & Units**: Support for simple quantities (e.g., 2) or measurement units (e.g., 1.5 kg).
+- **Undo Support**: Accidentally deleted an item? Restore it instantly with one tap.
+- **Clear All**: Reset your quest log for a fresh start.
+
+### 📤 Export & Sharing
+- **PDF Reports**: Generate detailed, arcade-themed PDF reports of your shopping history.
+- **PNG Quest Cards**: Create compact, shareable image cards of your list to show off your progress.
+- **Multi-Share**: Export in both formats simultaneously and share via any app.
+
+### ⏰ Smart Reminders
+- **Precise Scheduling**: Set reminders for specific dates and times.
+- **Weekly Repeats**: Automatically reschedule reminders for recurring shopping trips.
+- **Notification Alerts**: Never forget an item with custom arcade-themed alerts.
+
+### 🎨 Visuals & UI
+- **Consolidated Actions**: All tools (Import, Export, Quests, etc.) are unified in a clean, themed Main Menu accessible via the triple-dot icon.
+- **Intro & Tutorial**: A seamless onboarding experience for new users, introducing all arcade mechanics.
+- **Theme Manager**: Switch between Light, Dark, and "Alien Neon" modes.
+- **Edge-to-Edge**: Immersive UI that respects system bars and navigation areas.
 
 ## Tech Stack
 
 - **Language**: Kotlin (K2 mode)
 - **Architecture**: MVVM (Model-View-ViewModel)
 - **Database**: Room (SQLite) with **KSP** (Kotlin Symbol Processing)
-- **UI**: XML Layouts with ViewBinding
-- **Background Tasks**: AlarmManager (for exact alarm scheduling)
+- **UI**: XML Layouts with ViewBinding & ConstraintLayout
+- **Background Tasks**: AlarmManager for precise notifications.
 - **Min SDK**: 24+
 - **JDK**: 17
 - **Build**: Gradle 8.7.0 (Kotlin DSL)
-
-## Dependencies
-
-| Library | Purpose |
-|---------|---------|
-| AndroidX Core KTX | Modern Kotlin extensions for Android |
-| Material Design (M3) | Google's latest UI components |
-| Room Persistence | Robust local database handling with KSP |
-| Lifecycle (ViewModel + LiveData) | Reactive UI updates |
-| Coroutines | High-performance asynchronous operations |
-| ConstraintLayout | Flexible layout positioning |
-| RecyclerView | Efficient list rendering with DiffUtil |
-| DrawerLayout | Navigation drawer support |
-
-All dependencies are sourced exclusively from **Google Maven** and **Maven Central** — official, verified repositories only.
 
 ## Project Structure
 
@@ -48,32 +51,20 @@ app/
 ├── src/main/
 │   ├── java/com/grocerygirlfall/app/
 │   │   ├── data/
-│   │   │   ├── entity/              # GroceryItem data model
-│   │   │   ├── dao/                 # Room DAO (GroceryDao)
-│   │   │   ├── database/            # AppDatabase singleton
-│   │   │   └── repository/          # GroceryRepository abstraction
-│   │   ├── receiver/
-│   │   │   ├── BootReceiver.kt      # Reschedules reminders after reboot
-│   │   │   └── ReminderReceiver.kt  # Fires notification on alarm trigger
+│   │   │   ├── entity/              # Quest, Achievement, GroceryItem models
+│   │   │   ├── dao/                 # Room DAOs (QuestDao, AchievementDao, etc.)
+│   │   │   ├── database/            # AppDatabase with TypeConverters
+│   │   │   └── repository/          # Data repository layer
 │   │   ├── ui/
-│   │   │   ├── activity/            # MainActivity (edge-to-edge, drawer, insets)
-│   │   │   ├── adapter/             # GroceryAdapter with DiffUtil
-│   │   │   ├── dialog/              # AddEditItem, PasteList, Reminder dialogs
-│   │   │   └── viewmodel/           # GroceryViewModel
+│   │   │   ├── activity/            # MainActivity & IntroActivity
+│   │   │   ├── adapter/             # RecyclerView adapters (Grocery, Quest, Intro)
+│   │   │   ├── dialog/              # Themed modals (MainMenu, Quests, Achievements)
+│   │   │   └── viewmodel/           # GroceryViewModel central logic
 │   │   └── util/
-│   │       ├── ExportManager.kt     # TXT export via MediaStore / legacy + sharing
-│   │       ├── GroceryListParser.kt # Smart clipboard text parser
-│   │       ├── PreferenceManager.kt # SharedPreferences wrapper (theme, reminders)
-│   │       ├── ReminderManager.kt   # AlarmManager exact-alarm scheduling
-│   │       └── ThemeManager.kt      # Light/dark theme toggle
-│   └── res/
-│       ├── layout/          # XML layouts (activity, dialogs, item, nav header)
-│       ├── values/          # Colors, themes, strings, arrays, attrs
-│       ├── values-night/    # Dark theme overrides
-│       ├── drawable/        # Vector icons and dialog backgrounds
-│       ├── drawable-night/  # Night-mode drawable overrides
-│       ├── menu/            # Toolbar overflow + navigation drawer menus
-│       └── xml/             # Backup rules, FileProvider paths
+│   │       ├── GamificationManager.kt # XP, Level, and Quest evaluation engine
+│   │       ├── ExportManager.kt     # Canvas-based PDF and PNG generation
+│   │       ├── ThemeManager.kt      # Dynamic theme switching
+│   │       └── ReminderManager.kt   # Exact alarm scheduling logic
 ```
 
 ## Getting Started
@@ -86,37 +77,10 @@ app/
 
 2. **Open in Android Studio**
    - Use Android Studio Narwhal 2025.1.3 or later.
-   - Wait for Gradle Sync to complete.
+   - Perform a **Gradle Sync**.
 
 3. **Run the app**
-   - Connect an Android device (API 24+) and click "Run".
-
-## Usage
-
-### Importing a List
-Open the navigation drawer and select **"Paste List"**. You can paste a multi-line list of items, and the app will automatically parse them and skip duplicates.
-
-### Setting Reminders
-Select **"Set Reminder"** from the drawer or overflow menu. Grant notification permissions (Android 13+) to receive a shopping alert at your chosen time.
-
-### Exporting
-Use the **"Export List"** feature to generate a `.txt` file of your current items. You can immediately share this via SMS, Email, or other apps.
-
-### Navigation
-- Tap the **Hamburger Icon** or swipe from the left to open the menu.
-- Tap the **Theme Toggle** in the menu to switch manually between light and dark modes.
-
-## Security & Quality
-
-- **Verified Dependencies**: All project dependencies are sourced from official Google and Maven repositories.
-- **Modern Standards**: Uses `OnBackPressedDispatcher` for navigation and `WindowInsets` for edge-to-edge layout management.
-- **Database Migration**: Room migration (v1 → v2) ensures data is preserved across schema updates.
-
-## Contributing
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Submit a pull request.
+   - Connect an Android device (API 24+) and launch. The **Intro Tutorial** will guide you through the features on first run.
 
 ## License
 
@@ -124,4 +88,4 @@ This project is open source and available for educational purposes.
 
 ---
 
-**Built with ❤️ using Kotlin and Android Architecture Components**
+**Level up your life, one grocery item at a time.**

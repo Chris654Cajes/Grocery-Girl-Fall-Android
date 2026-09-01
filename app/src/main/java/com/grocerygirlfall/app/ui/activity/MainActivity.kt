@@ -40,6 +40,7 @@ import com.grocerygirlfall.app.ui.dialog.PasteListDialog
 import com.grocerygirlfall.app.ui.dialog.QuestsDialog
 import com.grocerygirlfall.app.ui.dialog.ReminderDialog
 import com.grocerygirlfall.app.ui.dialog.CelebrationDialog
+import com.grocerygirlfall.app.ui.dialog.MainMenuDialog
 import com.grocerygirlfall.app.ui.viewmodel.GroceryViewModel
 import com.grocerygirlfall.app.util.DateRangeResolver
 import com.grocerygirlfall.app.util.ExportFormat
@@ -94,6 +95,12 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         preferenceManager = PreferenceManager.getInstance(this)
+
+        if (preferenceManager.isFirstRun()) {
+            startActivity(Intent(this, IntroActivity::class.java))
+            finish()
+            return
+        }
 
         // Defensive: guarantee channels exist even if this Activity is somehow
         // reached without Application.onCreate having run first.
@@ -178,14 +185,8 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
         binding.drawerLayout.closeDrawer(GravityCompat.START)
-        when (item.itemId) {
-            R.id.nav_paste_list -> showPasteListDialog()
-            R.id.nav_import_list -> showImportDialog()
-            R.id.nav_export_list -> showExportDialog()
-            R.id.nav_set_reminder -> requestReminderPermissionAndShow()
-            R.id.nav_achievements -> showAchievementsDialog()
-            R.id.nav_daily_quests -> showQuestsDialog()
-            R.id.nav_clear_all -> showClearAllConfirmation()
+        if (item.itemId == R.id.nav_main_menu) {
+            showMainMenuDialog()
         }
         return true
     }
@@ -199,11 +200,10 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
-            R.id.action_paste_list -> { showPasteListDialog(); true }
-            R.id.action_import_list -> { showImportDialog(); true }
-            R.id.action_export_list -> { showExportDialog(); true }
-            R.id.action_set_reminder -> { requestReminderPermissionAndShow(); true }
-            R.id.action_clear_all -> { showClearAllConfirmation(); true }
+            R.id.action_main_menu -> {
+                showMainMenuDialog()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
     }
@@ -262,7 +262,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             achievementsDialog?.submitList(achievements)
         }
 
-        viewModel.dailyQuests.observe(this) { quests ->
+        viewModel.activeQuests.observe(this) { quests ->
             questsDialog?.submitList(quests)
         }
 
@@ -519,11 +519,25 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     }
 
     private fun showQuestsDialog() {
-        val current = viewModel.dailyQuests.value ?: emptyList()
+        val current = viewModel.activeQuests.value ?: emptyList()
         val dialog = QuestsDialog(this, current) { quest -> viewModel.claimQuest(quest.id) }
         dialog.setOnDismissListener { questsDialog = null }
         questsDialog = dialog
         dialog.show()
+    }
+
+    private fun showMainMenuDialog() {
+        MainMenuDialog(this) { action ->
+            when (action) {
+                MainMenuDialog.Action.PASTE -> showPasteListDialog()
+                MainMenuDialog.Action.IMPORT -> showImportDialog()
+                MainMenuDialog.Action.EXPORT -> showExportDialog()
+                MainMenuDialog.Action.REMINDER -> requestReminderPermissionAndShow()
+                MainMenuDialog.Action.QUESTS -> showQuestsDialog()
+                MainMenuDialog.Action.ACHIEVEMENTS -> showAchievementsDialog()
+                MainMenuDialog.Action.CLEAR_ALL -> showClearAllConfirmation()
+            }
+        }.show()
     }
 
     // ─── Clear All ────────────────────────────────────────────────────────────

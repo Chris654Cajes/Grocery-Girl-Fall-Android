@@ -50,6 +50,8 @@
 
     <!-- Hamburger / Nav Drawer -->
     <string name="navigation_menu">Navigation</string>
+    <string name="main_menu">Actions</string>
+    <string name="menu_title">Menu</string>
 
     <!-- Paste / Import List -->
     <string name="paste_list">Paste List</string>
@@ -117,7 +119,19 @@
     <string name="confirm">Confirm</string>
     <string name="today">Today</string>
 
-    <!-- Content Descriptions -->
+    <!-- Intro -->
+    <string name="intro_next">NEXT</string>
+    <string name="intro_start">START</string>
+    <string name="intro_welcome_title">Welcome to Grocery Girl Fall</string>
+    <string name="intro_welcome_desc">Your grocery list is now an arcade quest. Earn XP, level up, and conquer your shopping trips!</string>
+    <string name="intro_level_title">Level Up &amp; Streaks</string>
+    <string name="intro_level_desc">Add and complete items to gain XP. Maintain your daily streak to earn more rewards and reach the Century Club!</string>
+    <string name="intro_quests_title">Quest Logs</string>
+    <string name="intro_quests_desc">Check the Quest Log for Daily, Weekly, and Monthly challenges. More difficulty means bigger rewards!</string>
+    <string name="intro_tools_title">Power Tools</string>
+    <string name="intro_tools_desc">Access the new Actions menu in the top right to Paste lists, Import/Export, and set Reminders instantly.</string>
+    <string name="intro_ready_title">Ready to Play?</string>
+    <string name="intro_ready_desc">Tidy your shopper, start your hauls, and become a Grocery Legend today!</string>
     <string name="cd_add_item">Add new item</string>
     <string name="cd_delete_item">Delete item</string>
     <string name="cd_edit_item">Edit item</string>

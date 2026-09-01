@@ -1,4 +1,3 @@
-// File: ui/viewmodel/GroceryViewModel.kt
 package com.grocerygirlfall.app.ui.viewmodel
 
 import android.app.Application
@@ -8,7 +7,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.grocerygirlfall.app.data.database.AppDatabase
 import com.grocerygirlfall.app.data.entity.Achievement
-import com.grocerygirlfall.app.data.entity.DailyQuest
+import com.grocerygirlfall.app.data.entity.Quest
+import com.grocerygirlfall.app.data.entity.QuestType
 import com.grocerygirlfall.app.data.entity.GroceryItem
 import com.grocerygirlfall.app.data.entity.PlayerProgress
 import com.grocerygirlfall.app.data.repository.GroceryRepository
@@ -16,8 +16,10 @@ import com.grocerygirlfall.app.util.GameAction
 import com.grocerygirlfall.app.util.GamificationEvent
 import com.grocerygirlfall.app.util.GamificationManager
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 
 class GroceryViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -27,7 +29,7 @@ class GroceryViewModel(application: Application) : AndroidViewModel(application)
     val allItems: LiveData<List<GroceryItem>>
     val playerProgress: LiveData<PlayerProgress?>
     val achievements: LiveData<List<Achievement>>
-    val dailyQuests: LiveData<List<DailyQuest>>
+    val activeQuests: LiveData<List<Quest>>
 
     private val _lastDeletedItem = MutableLiveData<GroceryItem?>(null)
     val lastDeletedItem: LiveData<GroceryItem?> = _lastDeletedItem
@@ -45,19 +47,29 @@ class GroceryViewModel(application: Application) : AndroidViewModel(application)
             application,
             db.playerProgressDao(),
             db.achievementDao(),
-            db.dailyQuestDao()
+            db.questDao()
         )
 
         allItems = repository.allItems
         playerProgress = db.playerProgressDao().observeProgress()
         achievements = db.achievementDao().observeAll()
 
-        val todayEpochDay = LocalDate.now(ZoneId.systemDefault()).toEpochDay()
-        dailyQuests = db.dailyQuestDao().observeForDay(todayEpochDay)
+        val today = LocalDate.now(ZoneId.systemDefault()).toEpochDay()
+        val thisWeek = LocalDate.now(ZoneId.systemDefault()).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toEpochDay()
+        val thisMonth = LocalDate.now(ZoneId.systemDefault()).withDayOfMonth(1).toEpochDay()
+
+        activeQuests = db.questDao().observeActiveQuests(
+            daily = QuestType.DAILY,
+            today = today,
+            weekly = QuestType.WEEKLY,
+            thisWeek = thisWeek,
+            monthly = QuestType.MONTHLY,
+            thisMonth = thisMonth
+        )
 
         viewModelScope.launch {
             gamificationManager.ensureAchievementsSeeded()
-            gamificationManager.ensureTodayQuests()
+            gamificationManager.ensureActiveQuests()
             gamificationManager.updateStreakOnAppOpen()
         }
     }
@@ -85,7 +97,6 @@ class GroceryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** Bulk-imports a list of item names (already cleaned/deduplicated by parser). */
     fun importItems(names: List<String>) {
         if (names.isEmpty()) return
         viewModelScope.launch {
@@ -139,14 +150,12 @@ class GroceryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** Called by MainActivity after a successful report export. */
     fun recordExport() {
         viewModelScope.launch {
             postEvent(gamificationManager.recordAction(GameAction.LIST_EXPORTED))
         }
     }
 
-    /** Called by MainActivity after a reminder is successfully scheduled. */
     fun recordReminderSet() {
         viewModelScope.launch {
             postEvent(gamificationManager.recordAction(GameAction.REMINDER_SET))

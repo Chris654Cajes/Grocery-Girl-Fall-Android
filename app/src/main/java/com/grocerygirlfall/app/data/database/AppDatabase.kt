@@ -5,32 +5,44 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverter
+import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.grocerygirlfall.app.data.dao.AchievementDao
-import com.grocerygirlfall.app.data.dao.DailyQuestDao
 import com.grocerygirlfall.app.data.dao.GroceryDao
 import com.grocerygirlfall.app.data.dao.PlayerProgressDao
+import com.grocerygirlfall.app.data.dao.QuestDao
 import com.grocerygirlfall.app.data.entity.Achievement
-import com.grocerygirlfall.app.data.entity.DailyQuest
 import com.grocerygirlfall.app.data.entity.GroceryItem
 import com.grocerygirlfall.app.data.entity.PlayerProgress
+import com.grocerygirlfall.app.data.entity.Quest
+import com.grocerygirlfall.app.data.entity.QuestType
+
+class QuestTypeConverter {
+    @TypeConverter
+    fun fromQuestType(type: QuestType): String = type.name
+
+    @TypeConverter
+    fun toQuestType(value: String): QuestType = QuestType.valueOf(value)
+}
 
 /**
  * Room database for the Grocery Girl Fall app.
  * This is a singleton that manages the database instance.
  */
 @Database(
-    entities = [GroceryItem::class, PlayerProgress::class, Achievement::class, DailyQuest::class],
-    version = 3,
+    entities = [GroceryItem::class, PlayerProgress::class, Achievement::class, Quest::class],
+    version = 4,
     exportSchema = false
 )
+@TypeConverters(QuestTypeConverter::class)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun groceryDao(): GroceryDao
     abstract fun playerProgressDao(): PlayerProgressDao
     abstract fun achievementDao(): AchievementDao
-    abstract fun dailyQuestDao(): DailyQuestDao
+    abstract fun questDao(): QuestDao
 
     companion object {
         @Volatile

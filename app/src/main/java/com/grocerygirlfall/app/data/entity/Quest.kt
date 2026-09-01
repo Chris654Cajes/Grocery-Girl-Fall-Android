@@ -1,21 +1,21 @@
-// File: data/entity/DailyQuest.kt
 package com.grocerygirlfall.app.data.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+enum class QuestType { DAILY, WEEKLY, MONTHLY }
+
 /**
- * A daily quest instance. A fresh set of quests is generated for each
- * calendar day (keyed by [epochDay]); old rows are cleared out when a new
- * day's set is generated.
+ * A quest instance (daily, weekly, or monthly).
  */
-@Entity(tableName = "daily_quests")
-data class DailyQuest(
+@Entity(tableName = "quests")
+data class Quest(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
+    val type: QuestType,
     val questKey: String,
-    val epochDay: Long,
+    val epochPeriod: Long, // epochDay for DAILY, epochDay of first day of week/month for others
 
     val title: String,
     val description: String,

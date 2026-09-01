@@ -1,4 +1,3 @@
-// File: ui/adapter/QuestAdapter.kt
 package com.grocerygirlfall.app.ui.adapter
 
 import android.view.LayoutInflater
@@ -7,20 +6,22 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.grocerygirlfall.app.R
-import com.grocerygirlfall.app.data.entity.DailyQuest
+import com.grocerygirlfall.app.data.entity.Quest
 import com.grocerygirlfall.app.databinding.ItemQuestBinding
+import java.util.Locale
 
 private val ICON_MAP = mapOf(
     "quest" to R.drawable.ic_quest,
     "check_circle" to R.drawable.ic_check_circle,
     "star" to R.drawable.ic_star_filled,
     "import" to R.drawable.ic_import,
-    "export" to R.drawable.ic_export
+    "export" to R.drawable.ic_export,
+    "alarm" to R.drawable.ic_alarm
 )
 
 class QuestAdapter(
-    private val onClaim: (DailyQuest) -> Unit
-) : ListAdapter<DailyQuest, QuestAdapter.ViewHolder>(DiffCallback()) {
+    private val onClaim: (Quest) -> Unit
+) : ListAdapter<Quest, QuestAdapter.ViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemQuestBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -32,8 +33,9 @@ class QuestAdapter(
     }
 
     class ViewHolder(private val binding: ItemQuestBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(quest: DailyQuest, onClaim: (DailyQuest) -> Unit) {
-            binding.textQuestTitle.text = quest.title
+        fun bind(quest: Quest, onClaim: (Quest) -> Unit) {
+            val typeStr = quest.type.name.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase() }
+            binding.textQuestTitle.text = "[$typeStr] ${quest.title}"
             binding.textQuestDesc.text =
                 "${quest.description} \u00b7 ${quest.currentValue}/${quest.targetValue}"
             binding.textQuestReward.text =
@@ -68,8 +70,8 @@ class QuestAdapter(
         }
     }
 
-    private class DiffCallback : DiffUtil.ItemCallback<DailyQuest>() {
-        override fun areItemsTheSame(oldItem: DailyQuest, newItem: DailyQuest) = oldItem.id == newItem.id
-        override fun areContentsTheSame(oldItem: DailyQuest, newItem: DailyQuest) = oldItem == newItem
+    private class DiffCallback : DiffUtil.ItemCallback<Quest>() {
+        override fun areItemsTheSame(oldItem: Quest, newItem: Quest) = oldItem.id == newItem.id
+        override fun areContentsTheSame(oldItem: Quest, newItem: Quest) = oldItem == newItem
     }
 }

@@ -1,15 +1,17 @@
-// File: util/GamificationManager.kt
 package com.grocerygirlfall.app.util
 
 import android.content.Context
 import com.grocerygirlfall.app.data.dao.AchievementDao
-import com.grocerygirlfall.app.data.dao.DailyQuestDao
+import com.grocerygirlfall.app.data.dao.QuestDao
 import com.grocerygirlfall.app.data.dao.PlayerProgressDao
 import com.grocerygirlfall.app.data.entity.Achievement
-import com.grocerygirlfall.app.data.entity.DailyQuest
+import com.grocerygirlfall.app.data.entity.Quest
+import com.grocerygirlfall.app.data.entity.QuestType
 import com.grocerygirlfall.app.data.entity.PlayerProgress
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 import kotlin.random.Random
 
 /**
@@ -22,7 +24,7 @@ data class GamificationEvent(
     val leveledUp: Boolean = false,
     val newLevel: Int = 1,
     val unlockedAchievements: List<Achievement> = emptyList(),
-    val completedQuests: List<DailyQuest> = emptyList()
+    val completedQuests: List<Quest> = emptyList()
 )
 
 /** Actions the player can perform that feed the gamification system. */
@@ -40,7 +42,7 @@ class GamificationManager(
     private val context: Context,
     private val progressDao: PlayerProgressDao,
     private val achievementDao: AchievementDao,
-    private val questDao: DailyQuestDao
+    private val questDao: QuestDao
 ) {
 
     companion object {
@@ -78,7 +80,7 @@ class GamificationManager(
             val coins: Int
         )
 
-        private val QUEST_POOL = listOf(
+        private val DAILY_QUEST_POOL = listOf(
             QuestTemplate("add_3", "Stock Up", "Add 3 items to your list", "quest", 3, 15, 5),
             QuestTemplate("complete_5", "Cart Sweep", "Check off 5 items", "check_circle", 5, 20, 8),
             QuestTemplate("clear_list", "Fresh Start", "Clear your entire list", "star", 1, 25, 10),
@@ -87,10 +89,31 @@ class GamificationManager(
             QuestTemplate("add_5", "Big Haul", "Add 5 items to your list", "quest", 5, 20, 8),
             QuestTemplate("complete_3", "Quick Wins", "Check off 3 items", "check_circle", 3, 12, 5)
         )
+
+        private val WEEKLY_QUEST_POOL = listOf(
+            QuestTemplate("add_20", "Weekly Stock", "Add 20 items this week", "quest", 20, 100, 40),
+            QuestTemplate("complete_30", "Shopping Spree", "Check off 30 items this week", "check_circle", 30, 150, 60),
+            QuestTemplate("clear_list_3", "Clean Slate", "Clear your list 3 times", "star", 3, 120, 50),
+            QuestTemplate("import_3", "Importer Extraordinaire", "Import 3 times this week", "import", 3, 80, 30),
+            QuestTemplate("reminder_5", "Organized", "Set 5 reminders this week", "alarm", 5, 100, 40)
+        )
+
+        private val MONTHLY_QUEST_POOL = listOf(
+            QuestTemplate("add_100", "Monthly Haul", "Add 100 items this month", "quest", 100, 500, 200),
+            QuestTemplate("complete_150", "Grocery Legend", "Check off 150 items this month", "check_circle", 150, 750, 300),
+            QuestTemplate("clear_list_10", "Tidy Pro", "Clear your list 10 times", "star", 10, 400, 150),
+            QuestTemplate("import_10", "Data Entry King", "Import 10 times this month", "import", 10, 300, 120)
+        )
     }
 
     private fun todayEpochDay(): Long =
         LocalDate.now(ZoneId.systemDefault()).toEpochDay()
+
+    private fun thisWeekEpochDay(): Long =
+        LocalDate.now(ZoneId.systemDefault()).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toEpochDay()
+
+    private fun thisMonthEpochDay(): Long =
+        LocalDate.now(ZoneId.systemDefault()).withDayOfMonth(1).toEpochDay()
 
     suspend fun getOrCreateProgress(): PlayerProgress {
         val existing = progressDao.getProgress()
@@ -106,27 +129,52 @@ class GamificationManager(
         }
     }
 
-    suspend fun ensureTodayQuests(): List<DailyQuest> {
+    suspend fun ensureActiveQuests(): List<Quest> {
         val today = todayEpochDay()
-        questDao.clearOldQuests(today)
-        val existing = questDao.getForDay(today)
-        if (existing.isNotEmpty()) return existing
+        val thisWeek = thisWeekEpochDay()
+        val thisMonth = thisMonthEpochDay()
 
-        val chosen = QUEST_POOL.shuffled(Random(System.currentTimeMillis())).take(3)
-        val fresh = chosen.map { t ->
-            DailyQuest(
-                questKey = t.key,
-                epochDay = today,
-                title = t.title,
-                description = t.description,
-                iconKey = t.iconKey,
-                targetValue = t.target,
-                xpReward = t.xp,
-                coinReward = t.coins
-            )
+        // Clear old quests
+        questDao.clearOldQuests(QuestType.DAILY, today)
+        questDao.clearOldQuests(QuestType.WEEKLY, thisWeek)
+        questDao.clearOldQuests(QuestType.MONTHLY, thisMonth)
+
+        val allActive = mutableListOf<Quest>()
+
+        // Seed Daily
+        var daily = questDao.getForPeriod(QuestType.DAILY, today)
+        if (daily.isEmpty()) {
+            val chosen = DAILY_QUEST_POOL.shuffled(Random(System.currentTimeMillis())).take(3)
+            questDao.insertAll(chosen.map { t ->
+                Quest(type = QuestType.DAILY, questKey = t.key, epochPeriod = today, title = t.title, description = t.description, iconKey = t.iconKey, targetValue = t.target, xpReward = t.xp, coinReward = t.coins)
+            })
+            daily = questDao.getForPeriod(QuestType.DAILY, today)
         }
-        questDao.insertAll(fresh)
-        return questDao.getForDay(today)
+        allActive.addAll(daily)
+
+        // Seed Weekly
+        var weekly = questDao.getForPeriod(QuestType.WEEKLY, thisWeek)
+        if (weekly.isEmpty()) {
+            val chosen = WEEKLY_QUEST_POOL.shuffled(Random(System.currentTimeMillis() + 1)).take(2)
+            questDao.insertAll(chosen.map { t ->
+                Quest(type = QuestType.WEEKLY, questKey = t.key, epochPeriod = thisWeek, title = t.title, description = t.description, iconKey = t.iconKey, targetValue = t.target, xpReward = t.xp, coinReward = t.coins)
+            })
+            weekly = questDao.getForPeriod(QuestType.WEEKLY, thisWeek)
+        }
+        allActive.addAll(weekly)
+
+        // Seed Monthly
+        var monthly = questDao.getForPeriod(QuestType.MONTHLY, thisMonth)
+        if (monthly.isEmpty()) {
+            val chosen = MONTHLY_QUEST_POOL.shuffled(Random(System.currentTimeMillis() + 2)).take(1)
+            questDao.insertAll(chosen.map { t ->
+                Quest(type = QuestType.MONTHLY, questKey = t.key, epochPeriod = thisMonth, title = t.title, description = t.description, iconKey = t.iconKey, targetValue = t.target, xpReward = t.xp, coinReward = t.coins)
+            })
+            monthly = questDao.getForPeriod(QuestType.MONTHLY, thisMonth)
+        }
+        allActive.addAll(monthly)
+
+        return allActive
     }
 
     /** Call once per app foreground/session start to update the daily streak. */
@@ -267,23 +315,23 @@ class GamificationManager(
         return unlockedNow
     }
 
-    private suspend fun evaluateQuests(action: GameAction, count: Int): List<DailyQuest> {
-        val today = todayEpochDay()
-        val quests = questDao.getForDay(today)
-        if (quests.isEmpty()) return emptyList()
+    private suspend fun evaluateQuests(action: GameAction, count: Int): List<Quest> {
+        val activeQuests = ensureActiveQuests()
+        if (activeQuests.isEmpty()) return emptyList()
 
         val relevantKeys = when (action) {
-            GameAction.ITEM_ADDED -> setOf("add_3", "add_5")
-            GameAction.ITEM_COMPLETED -> setOf("complete_5", "complete_3")
-            GameAction.LIST_CLEARED -> setOf("clear_list")
-            GameAction.LIST_IMPORTED -> setOf("import_list")
+            GameAction.ITEM_ADDED -> setOf("add_3", "add_5", "add_20", "add_100")
+            GameAction.ITEM_COMPLETED -> setOf("complete_5", "complete_3", "complete_30", "complete_150")
+            GameAction.LIST_CLEARED -> setOf("clear_list", "clear_list_3", "clear_list_10")
+            GameAction.LIST_IMPORTED -> setOf("import_list", "import_3", "import_10")
             GameAction.LIST_EXPORTED -> setOf("export_list")
+            GameAction.REMINDER_SET -> setOf("reminder_5")
             else -> emptySet()
         }
         if (relevantKeys.isEmpty()) return emptyList()
 
-        val completedNow = mutableListOf<DailyQuest>()
-        for (quest in quests) {
+        val completedNow = mutableListOf<Quest>()
+        for (quest in activeQuests) {
             if (quest.isCompleted) continue
             if (quest.questKey !in relevantKeys) continue
 
@@ -297,9 +345,8 @@ class GamificationManager(
     }
 
     /** Claim a completed quest's reward. Returns the updated quest, or null if not claimable. */
-    suspend fun claimQuest(questId: Long): DailyQuest? {
-        val today = todayEpochDay()
-        val quest = questDao.getForDay(today).find { it.id == questId } ?: return null
+    suspend fun claimQuest(questId: Long): Quest? {
+        val quest = questDao.getById(questId) ?: return null
         if (!quest.isCompleted || quest.isClaimed) return null
 
         val progress = getOrCreateProgress()
