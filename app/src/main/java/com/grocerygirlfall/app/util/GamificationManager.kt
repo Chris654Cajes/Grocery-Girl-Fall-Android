@@ -134,7 +134,16 @@ class GamificationManager(
         val thisWeek = thisWeekEpochDay()
         val thisMonth = thisMonthEpochDay()
 
-        // Clear old quests
+        // Check if we already have quests for these periods.
+        val existingDaily = questDao.getForPeriod(QuestType.DAILY, today)
+        val existingWeekly = questDao.getForPeriod(QuestType.WEEKLY, thisWeek)
+        val existingMonthly = questDao.getForPeriod(QuestType.MONTHLY, thisMonth)
+
+        if (existingDaily.isNotEmpty() || existingWeekly.isNotEmpty() || existingMonthly.isNotEmpty()) {
+            return (existingDaily + existingWeekly + existingMonthly)
+        }
+
+        // Clear only if we are seeding new ones
         questDao.clearOldQuests(QuestType.DAILY, today)
         questDao.clearOldQuests(QuestType.WEEKLY, thisWeek)
         questDao.clearOldQuests(QuestType.MONTHLY, thisMonth)

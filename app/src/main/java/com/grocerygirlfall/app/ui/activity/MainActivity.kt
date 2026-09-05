@@ -260,10 +260,12 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
         viewModel.achievements.observe(this) { achievements ->
             achievementsDialog?.submitList(achievements)
+            updateAchievementsHud(achievements)
         }
 
         viewModel.activeQuests.observe(this) { quests ->
             questsDialog?.submitList(quests)
+            updateQuestPreview(quests)
         }
 
         viewModel.gamificationEvent.observe(this) { event ->
@@ -282,6 +284,25 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         binding.progressXp.progress = progress.currentXp
         binding.textStreak.text = getString(R.string.hud_streak, progress.currentStreak)
         binding.textCoins.text = getString(R.string.hud_coins, progress.coins)
+    }
+
+    private fun updateAchievementsHud(achievements: List<com.grocerygirlfall.app.data.entity.Achievement>) {
+        val unlocked = achievements.count { it.isUnlocked }
+        binding.textUnlockedCount.text = getString(R.string.hud_achievements_count, unlocked, achievements.size)
+    }
+
+    private fun updateQuestPreview(quests: List<com.grocerygirlfall.app.data.entity.Quest>) {
+        val active = quests.filter { !it.isClaimed }.firstOrNull { !it.isCompleted }
+            ?: quests.firstOrNull { !it.isClaimed }
+
+        if (active != null) {
+            binding.layoutQuestPreview.visibility = View.VISIBLE
+            binding.textQuestSummary.text = getString(R.string.hud_quest_summary, active.title, active.currentValue, active.targetValue)
+            binding.progressQuestMini.max = active.targetValue.coerceAtLeast(1)
+            binding.progressQuestMini.progress = active.currentValue
+        } else {
+            binding.layoutQuestPreview.visibility = View.GONE
+        }
     }
 
     private fun handleGamificationEvent(event: GamificationEvent) {

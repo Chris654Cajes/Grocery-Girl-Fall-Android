@@ -172,6 +172,35 @@
                             tools:text="120" />
                     </LinearLayout>
 
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/pill_badge_background"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_trophy"
+                            app:tint="@color/primary_light" />
+
+                        <TextView
+                            android:id="@+id/textUnlockedCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:textColor="@color/white"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            tools:text="1/20" />
+                    </LinearLayout>
+
                     <View
                         android:layout_width="0dp"
                         android:layout_height="1dp"
@@ -196,6 +225,48 @@
                         app:tint="@color/primary"
                         android:contentDescription="@string/cd_view_achievements" />
 
+                </LinearLayout>
+
+                <!-- Row 3: Quest Preview -->
+                <LinearLayout
+                    android:id="@+id/layoutQuestPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/pill_badge_background"
+                    android:padding="8dp"
+                    android:alpha="0.9"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <ImageView
+                        android:id="@+id/imageQuestIcon"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@drawable/ic_quest"
+                        app:tint="@color/primary_light" />
+
+                    <TextView
+                        android:id="@+id/textQuestSummary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:textColor="@color/white"
+                        android:textSize="12sp"
+                        tools:text="Daily: Stock Up (1/3)" />
+
+                    <ProgressBar
+                        android:id="@+id/progressQuestMini"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="60dp"
+                        android:layout_height="6dp"
+                        android:layout_marginStart="8dp"
+                        android:max="100"
+                        android:progress="33"
+                        android:progressDrawable="@drawable/xp_bar_progress" />
                 </LinearLayout>
 
             </LinearLayout>

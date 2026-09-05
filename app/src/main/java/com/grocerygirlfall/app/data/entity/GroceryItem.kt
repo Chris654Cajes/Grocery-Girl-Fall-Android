@@ -37,13 +37,17 @@ data class GroceryItem(
      * Example: "5" for quantity, "2 kg" for measurement.
      */
     fun getFormattedAmount(): String {
+        val qtyPart = if (quantity != null && quantity > 0) quantity.toString() else ""
+        val measurementPart = if (!measurement.isNullOrBlank()) {
+            measurementValue?.let { value ->
+                if (value % 1.0 == 0.0) "${value.toInt()} $measurement" else "$value $measurement"
+            } ?: measurement
+        } else ""
+
         return when {
-            quantity != null && quantity > 0 -> quantity.toString()
-            !measurement.isNullOrBlank() -> {
-                measurementValue?.let { value ->
-                    "$value $measurement"
-                } ?: measurement
-            }
+            qtyPart.isNotEmpty() && measurementPart.isNotEmpty() -> "$qtyPart ($measurementPart)"
+            qtyPart.isNotEmpty() -> qtyPart
+            measurementPart.isNotEmpty() -> measurementPart
             else -> ""
         }
     }

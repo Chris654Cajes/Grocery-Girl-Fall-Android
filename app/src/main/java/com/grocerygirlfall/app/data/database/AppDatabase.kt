@@ -9,6 +9,7 @@ import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+
 import com.grocerygirlfall.app.data.dao.AchievementDao
 import com.grocerygirlfall.app.data.dao.GroceryDao
 import com.grocerygirlfall.app.data.dao.PlayerProgressDao
@@ -33,7 +34,7 @@ class QuestTypeConverter {
  */
 @Database(
     entities = [GroceryItem::class, PlayerProgress::class, Achievement::class, Quest::class],
-    version = 4,
+    version = 8,
     exportSchema = false
 )
 @TypeConverters(QuestTypeConverter::class)
@@ -98,10 +99,11 @@ abstract class AppDatabase : RoomDatabase() {
                 )
                 database.execSQL(
                     """
-                    CREATE TABLE IF NOT EXISTS `daily_quests` (
-                        `id` INTEGER NOT NULL,
+                    CREATE TABLE IF NOT EXISTS `quests` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `type` TEXT NOT NULL,
                         `questKey` TEXT NOT NULL,
-                        `epochDay` INTEGER NOT NULL,
+                        `epochPeriod` INTEGER NOT NULL,
                         `title` TEXT NOT NULL,
                         `description` TEXT NOT NULL,
                         `iconKey` TEXT NOT NULL,
@@ -110,8 +112,7 @@ abstract class AppDatabase : RoomDatabase() {
                         `coinReward` INTEGER NOT NULL,
                         `currentValue` INTEGER NOT NULL,
                         `isCompleted` INTEGER NOT NULL,
-                        `isClaimed` INTEGER NOT NULL,
-                        PRIMARY KEY(`id` AUTOINCREMENT)
+                        `isClaimed` INTEGER NOT NULL
                     )
                     """.trimIndent()
                 )
